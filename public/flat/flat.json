@@ -1,0 +1,220 @@
+{
+ "sprites": {
+  "pw": {
+   "file": "pw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "tent_light": {
+   "file": "tent_light.webp",
+   "cw": 300,
+   "ch": 293,
+   "ax": 150,
+   "ay": 202.5,
+   "yaws": 8,
+   "height": 1.15
+  },
+  "pb": {
+   "file": "pb.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "bw": {
+   "file": "bw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "kw": {
+   "file": "kw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "kb": {
+   "file": "kb.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "qw": {
+   "file": "qw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "qb": {
+   "file": "qb.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "nw": {
+   "file": "nw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle",
+    "walk1",
+    "walk2",
+    "act",
+    "cheer",
+    "bow",
+    "hit",
+    "kneel"
+   ]
+  },
+  "rw": {
+   "file": "rw.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle"
+   ]
+  },
+  "rb": {
+   "file": "rb.webp",
+   "cw": 270,
+   "ch": 255,
+   "ax": 135,
+   "ay": 192,
+   "frames": [
+    "idle"
+   ]
+  },
+  "tent_dark": {
+   "file": "tent_dark.webp",
+   "cw": 300,
+   "ch": 293,
+   "ax": 150,
+   "ay": 202.5,
+   "yaws": 8,
+   "height": 1.15
+  },
+  "tree": {
+   "file": "tree.webp",
+   "cw": 360,
+   "ch": 443,
+   "ax": 180,
+   "ay": 337.5,
+   "yaws": 4,
+   "height": 2
+  },
+  "rock": {
+   "file": "rock.webp",
+   "cw": 120,
+   "ch": 120,
+   "ax": 60,
+   "ay": 75,
+   "yaws": 4,
+   "height": 0.4
+  },
+  "mushrooms": {
+   "file": "mushrooms.webp",
+   "cw": 135,
+   "ch": 128,
+   "ax": 67.5,
+   "ay": 82.5,
+   "yaws": 4,
+   "height": 0.45
+  }
+ },
+ "ppu": 150,
+ "backdrop": {
+  "file": "backdrop.webp",
+  "ppu": 165,
+  "frame": [
+   -8.3,
+   8.3,
+   6.0,
+   8.2
+  ],
+  "size": [
+   2739,
+   2343
+  ]
+ }
+}
