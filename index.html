@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Chief Janitor · ShopOS</title>
+  <meta name="claude:search" content="A three-minute strategy game, in 3D with a light 2D version baked from the same models, on a storybook floating island that explains an AI roll-up of creative studios. The player makes eight calls (which studio to buy, deal terms, funding, the first 90 days, pricing, contracts, growth) and watches studios join, engineers plug in and a Memory tree grow. It ends by pricing the company and showing the same revenue valued as a family of businesses versus a roll-up. A board-game style business simulation and explainer." />
+  <link rel="icon" href="shopos-mark.svg" />
+  <style>@font-face { font-family: "LXGW WenKai"; src: url("fonts/lxgw-wenkai.woff2") format("woff2"); font-display: swap; }</style>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="loading">
+    <img class="wordmark" src="shopos-wordmark.svg" alt="ShopOS" />
+    <div class="parade" aria-hidden="true">
+      <img src="icons/pw.webp" style="--i:0" alt="" /><img src="icons/bw.webp" style="--i:1" alt="" /><img src="icons/qb.webp" style="--i:2" alt="" /><img src="icons/kb.webp" style="--i:3" alt="" /><img src="icons/nw.webp" style="--i:4" alt="" /><img src="icons/rw.webp" style="--i:5" alt="" />
+    </div>
+    <h1 class="logo">Chief Janitor</h1>
+    <div class="load-track"><i id="load-bar"></i></div>
+    <small id="load-text">Getting the island ready…</small>
+    <p id="load-tip"></p>
+    <div id="load-actions" class="actions" hidden>
+      <button id="btn-retry" class="ghost">Try again</button>
+      <button id="btn-light" class="primary">Play the light version</button>
+    </div>
+  </div>
+
+  <div id="grade"></div>
+  <div id="labels"></div>
+  <div id="banner"><span></span></div>
+
+  <div id="hud" hidden>
+    <div id="chapter" class="pill"><b id="chapter-text"></b><span id="step-text"></span></div>
+    <div id="trays"><div class="tray" id="tray"></div></div>
+    <div id="log" class="closed">
+      <button id="log-head"><b>Deal log</b><span id="log-count"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></button>
+      <ol id="moves"></ol>
+    </div>
+    <div id="stats">
+      <div class="stat"><small>Cash</small><b id="st-cash"></b></div>
+      <div class="stat"><small>Revenue</small><b id="st-arr"></b></div>
+      <div class="stat"><small>Margin</small><b id="st-margin"></b></div>
+      <div class="stat"><small>Memory</small><b id="st-memory"></b></div>
+      <div class="stat hot"><small>Priced at</small><b id="st-mult"></b></div>
+      <button id="btn-sound" class="icon" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4Zm12-1a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12" /></svg></button>
+    </div>
+  </div>
+
+  <div id="card" hidden>
+    <small id="card-idea" class="kicker"></small>
+    <h2 id="card-ask"></h2>
+    <p id="card-detail"></p>
+    <div id="filters" hidden></div>
+    <div id="options"></div>
+    <div id="result" hidden>
+      <p id="result-text"></p>
+      <p id="result-lesson"></p>
+      <button id="btn-next" class="primary">Next</button>
+    </div>
+  </div>
+
+  <div id="intro" class="overlay">
+    <div class="panel">
+      <img class="wordmark" src="shopos-wordmark.svg" alt="ShopOS" />
+      <h1 class="logo">Chief Janitor</h1>
+      <p class="sub">ShopOS is an AI lab that buys creative studios. We buy studios brands already trust, run them on one OS, and sell outcomes, not hours.</p>
+      <p class="sub">You're the Chief Janitor. Eight calls, three minutes. Make the moves, see what they're worth.</p>
+      <p class="keys">Tip: press <kbd>1</kbd> or <kbd>2</kbd> to choose, <kbd>Enter</kbd> to carry on.</p>
+      <div class="verbs"><span><img src="icons/kb.webp" alt="" />Buy</span><i>→</i><span><img src="icons/bw.webp" alt="" />Boost</span><i>→</i><span><img src="icons/rw.webp" alt="" />Bundle</span></div>
+      <div class="actions">
+        <button class="ghost" data-open="numbers">How the numbers work</button>
+        <button id="btn-start" class="primary">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="panel wide">
+      <small class="kicker">Two years on</small>
+      <h1 id="end-title"></h1>
+      <p id="end-line" class="sub"></p>
+      <blockquote id="end-quote"></blockquote>
+      <div id="piles"></div>
+      <div id="notes"></div>
+      <p class="fine">Game numbers, not a forecast. Ranges from our decks: studios bought at 1.1 to 1.35x revenue, services margins of 10 to 20%, AI roll-ups priced at 15 to 21x. Long Lake was the inspiration.</p>
+      <div class="actions">
+        <button class="ghost" data-open="numbers">How the numbers work</button>
+        <button id="btn-again" class="primary">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="numbers" class="overlay" hidden>
+    <div class="panel wide">
+      <h2>How the numbers work</h2>
+      <p class="sub">Every rule in the game, in plain sight. <em>(deck)</em> marks a range from our own decks; the rest is tuning.</p>
+      <table>
+        <tr><th>Price of a studio</th><td>Revenue × 1.2 <em>(deck: 1.1 to 1.35x)</em>. About six months of revenue paid upfront in cash, the rest in shares.</td></tr>
+        <tr><th>Margin</th><td>Starts at 15% <em>(deck: 10 to 20%)</em>. The OS adds margin from busywork; selling outcomes adds more. The plug-in month dips it.</td></tr>
+        <tr><th>Memory</th><td>0 to 5. Grows when studios run on the OS, journal into one brand memory, and cross-sell. Missing data stops it.</td></tr>
+        <tr><th>Centrality</th><td>The average of four shares: revenue sold through one ShopOS front, studios on the OS, Memory ÷ 5, and revenue priced on outcomes.</td></tr>
+        <tr><th>Multiple</th><td>1.3x + 13.7 × centrality. Above 0.85 centrality it climbs toward 21x <em>(deck: 15 to 21x)</em>. A tripped covenant cuts centrality by a quarter.</td></tr>
+        <tr><th>Two years on</th><td>Margin won by cutting cost is halved, because it gets copied in 18 to 24 months. Margin won by selling more stays.</td></tr>
+      </table>
+      <div class="actions"><button class="primary" data-close>Got it</button></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <small id="backend"></small>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
