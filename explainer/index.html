@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Roll-up Simulation · How it works</title>
+  <meta name="description" content="A three-minute game that explains how ShopOS buys creative studios, runs them on one OS, and gets priced like software. How it plays, what it teaches, and how it is built." />
+  <link rel="stylesheet" href="./explainer.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+    <nav class="top">
+      <img class="wordmark" data-src="../shopos-wordmark.svg" alt="ShopOS" />
+      <div class="links"><a href="#calls">The calls</a><a href="#games">Every game</a><a href="#watch">Watch</a><a href="#built">How it's built</a></div>
+    </nav>
+    <div class="hero-copy reveal">
+      <div class="parade" aria-hidden="true">
+        <img data-src="../icons/pw.webp" style="--i:0" alt="" /><img data-src="../icons/kw.webp" style="--i:1" alt="" /><img data-src="../icons/bw.webp" style="--i:2" alt="" /><img data-src="../icons/qw.webp" style="--i:3" alt="" /><img data-src="../icons/nw.webp" style="--i:4" alt="" /><img data-src="../icons/rw.webp" style="--i:5" alt="" />
+      </div>
+      <h1 class="logo">AI <span class="nw">Roll-up</span> Simulation</h1>
+      <p class="lede">A three-minute game that explains the ShopOS roll-up. Buy creative studios brands already trust, run them on one OS, sell outcomes instead of hours, and see what the whole thing is worth two years on.</p>
+      <div class="cta">
+        <a class="btn primary" href="../index.html">Play it in 3D</a>
+        <a class="btn" href="#watch">Watch a full run</a>
+        <a class="btn ghost" href="https://github.com/saitec/ai-rollup-simulation">Source on GitHub</a>
+      </div>
+    </div>
+    <figure class="hero-stage reveal">
+      <video class="frame" data-src="../media/desktop-3d.mp4" data-poster="../media/poster-desktop-3d.jpg" autoplay muted loop playsinline></video>
+      <figcaption>A full game in real 3D, played straight through, unedited.</figcaption>
+    </figure>
+  </header>
+
+  <main>
+    <section class="band" id="idea">
+      <div class="wrap two">
+        <div class="reveal">
+          <p class="kicker">The idea</p>
+          <h2>Products get copied in one launch. Owning the work doesn't.</h2>
+          <p>A lab ships your feature for free, built into the model. Selling a better tool stops working. What still works is owning the work itself: the studios brands already pay, run on one operating system that remembers every brand.</p>
+          <p>The game puts you in charge of that roll-up for two years. Eight calls decide whether it ends up priced like software, or like an agency.</p>
+        </div>
+        <div class="stairs reveal" aria-label="Value climbs a staircase: product, services, outcomes, roll-up">
+          <div class="step" style="--h:1"><b>Product</b><small>copied in a week</small></div>
+          <div class="step" style="--h:2"><b>Services</b><small>billed by the hour</small></div>
+          <div class="step" style="--h:3"><b>Outcomes</b><small>paid for results</small></div>
+          <div class="step top" style="--h:4"><b>Roll-up</b><small>one OS, many studios</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band paper-2" id="island">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">The island</p>
+          <h2>Five studios, one lab, one tree that remembers</h2>
+          <p>Everything you decide is acted out on a floating island. The characters come from Little Kingdom Chess, recast as the people in a roll-up.</p>
+        </div>
+        <div class="island reveal">
+          <img class="frame" data-src="../media/island.webp" alt="The island from above: five studio camps around the Memory tree, the Lab on the left, the player in the middle" />
+          <ul class="cast">
+            <li><img data-src="../icons/kw.webp" alt="" /><div><b>Studios</b>Tidy Frame, North Copy, Loud Pixel, Reel Room and Shelf Light. Each has a founder, a crew and a tent.</div></li>
+            <li><img data-src="../icons/bw.webp" alt="" /><div><b>The Lab</b>Workflow engineers who move into a studio after the deal.</div></li>
+            <li><span class="fruit"></span><div><b>Memory</b>The tree in the middle. It grows a glowing fruit for each brand it learns, five in all.</div></li>
+            <li><img data-src="../icons/pw.webp" alt="" /><div><b>You</b>The soldier with the gold ring, running the roll-up.</div></li>
+            <li><img data-src="../icons/nw.webp" alt="" /><div><b>The rival</b>A scout on a pony who wants the same studios.</div></li>
+            <li><img data-src="../icons/rb.webp" alt="" /><div><b>The lender</b>Rolls in with double the cash, and a covenant.</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="calls">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">Eight calls</p>
+          <h2>One idea per call, acted out on the island</h2>
+          <p>Each call has a right move and a tempting wrong one. The options swap sides every game, so you have to read them.</p>
+        </div>
+        <ol class="calls" id="call-list"></ol>
+      </div>
+    </section>
+
+    <section class="band paper-2" id="games">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">Every possible game</p>
+          <h2>Eight yes-or-no calls make 256 games. Few of them end well.</h2>
+          <p>This page runs the game's own simulation for every combination of choices. Each dot is one game, placed by what the business is worth two years on: revenue times the multiple it trades at.</p>
+        </div>
+        <div class="figure reveal">
+          <div class="hero-num"><b id="n-collective">14</b><span>of <span id="n-total">256</span> games end as <em>The Collective</em>, priced like software</span></div>
+          <div class="chart" id="strip" role="img" aria-label="Strip plot of all 256 games by value, grouped by ending"></div>
+          <p class="note">Hover a dot to see the calls behind it. Teal is The Collective. Value is in $M of game money.</p>
+        </div>
+        <div class="figure reveal">
+          <h3>Seven ways to play</h3>
+          <p class="sub">The same seven strategies run on every build, and each has to land on the ending it should, or the deploy stops.</p>
+          <div class="chart" id="bars" role="img" aria-label="Bar chart of seven named strategies by value"></div>
+          <details class="table-view">
+            <summary>Show as a table</summary>
+            <table id="strategy-table"><thead><tr><th>Strategy</th><th>Ending</th><th>Revenue</th><th>Margin</th><th>Multiple</th><th>Value</th></tr></thead><tbody></tbody></table>
+            <table id="ending-table"><thead><tr><th>Ending</th><th>Games</th><th>Lowest value</th><th>Highest value</th></tr></thead><tbody></tbody></table>
+          </details>
+        </div>
+        <div class="endings" id="ending-cards"></div>
+      </div>
+    </section>
+
+    <section class="band" id="watch">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">Watch</p>
+          <h2>Three full runs, recorded straight from the game</h2>
+          <p>No edits. The same eight calls, on three kinds of screen.</p>
+        </div>
+        <div class="videos">
+          <figure class="reveal"><video class="frame" data-src="../media/desktop-3d.mp4" data-poster="../media/poster-desktop-3d.jpg" controls muted playsinline preload="none"></video><figcaption><b>Real 3D, right calls</b>WebGPU on a laptop. Every call goes the roll-up's way and the island ends as The Collective at 17x.</figcaption></figure>
+          <figure class="reveal"><video class="frame" data-src="../media/desktop-light.mp4" data-poster="../media/poster-desktop-light.jpg" controls muted playsinline preload="none"></video><figcaption><b>Light version, wrong calls</b>The version Claude shows when a screen can't draw 3D. All cash, debt, a mandate on day one: the founders leave and the tents empty.</figcaption></figure>
+          <figure class="reveal tall"><video class="frame" data-src="../media/phone-3d.mp4" data-poster="../media/poster-phone-3d.jpg" controls muted playsinline preload="none"></video><figcaption><b>On a phone</b>Real 3D in portrait. The card, stats and deal log rearrange to fit.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band paper-2" id="built">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">How it's built</p>
+          <h2>One game, two ways to draw it</h2>
+          <p>The game picks the best renderer the screen can run, and switches mid-game if the graphics card gives out. The rules, words and numbers are shared.</p>
+        </div>
+        <div class="arch reveal">
+          <div class="node core"><b>main.js</b><small>boot, cards, stats, deal log, banners</small></div>
+          <div class="fork"><i></i></div>
+          <div class="pair">
+            <div class="node"><b>3D stage</b><small>three.js WebGPU, WebGL2 fallback, toon outline pass</small></div>
+            <div class="node"><b>Light stage</b><small>Canvas 2D, baked sprites, same scene API</small></div>
+          </div>
+          <div class="node side"><b>sim.js + content.js</b><small>the model and every word on screen, also used by this page</small></div>
+        </div>
+        <div class="bake reveal">
+          <div class="bake-copy">
+            <h3>Baked, not redrawn</h3>
+            <p>Claude's own previews often can't draw 3D. Instead of a lesser look, a bake script renders the real 3D scene through the game's camera in headless Chrome and saves it as images.</p>
+            <ol class="pipeline">
+              <li><b>Render twice</b>on black, then on white</li>
+              <li><b>Recover alpha</b>from the difference, outline intact</li>
+              <li><b>Cut sheets</b>8 headings × 8 poses per character</li>
+              <li><b>Draw in 2D</b>sorted by depth, tinted on hits</li>
+            </ol>
+          </div>
+          <figure class="sheet"><img data-src="../flat/pw.webp" alt="Sprite sheet of the player: eight headings, eight poses" /><figcaption>The player's sheet: idle, two walk frames, act, cheer, bow, hit, kneel, from eight sides.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="materials">
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">Materials</p>
+          <h2>A storybook diorama with paper on top</h2>
+          <p>Toon-lit characters with a thin teal-ink outline, soft shadows, and paper cards with a hard drop edge. Colour means something: teal is you, gold is value, green and red only ever mean right and wrong.</p>
+        </div>
+        <div class="swatches reveal" id="swatches"></div>
+        <div class="kit reveal">
+          <div class="kit-card"><p class="label">Type</p><p class="type-big">LXGW WenKai</p><p class="type-small">One rounded, hand-lettered face for everything, from titles to numbers.</p></div>
+          <div class="kit-card"><p class="label">Stat chip</p><div class="chip"><small>Priced at</small><b>17.0x</b><span class="delta">+4.8x</span></div></div>
+          <div class="kit-card"><p class="label">Banner</p><p class="banner-demo">Deal signed!</p><p class="banner-demo warn">The founder walked</p></div>
+          <div class="kit-card"><p class="label">Deal log row</p><div class="logrow"><span class="n">3</span><img data-src="../icons/qw.webp" alt="" /><span class="what">75%, founder keeps equity</span><span class="ck good">✓</span></div><div class="logrow"><span class="n">4</span><img data-src="../icons/rb.webp" alt="" /><span class="what">Take the debt</span><span class="ck bad">✗</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band paper-2 last">
+      <div class="wrap two">
+        <div class="reveal">
+          <p class="kicker">The numbers</p>
+          <h2>Game numbers, not a forecast</h2>
+          <p>Only public ranges go in: studios bought at 1.1 to 1.35x revenue, services margins of 10 to 20%, AI roll-ups priced at 15 to 21x. Long Lake was the inspiration for the rival; it is a nod, not a portrait. Studio names are made up.</p>
+        </div>
+        <div class="reveal">
+          <p class="kicker">Credits</p>
+          <ul class="credits">
+            <li>Characters, rigs, animations, island, effects, music and UI language from <a href="https://github.com/banqinghe/little-kingdom-chess">Little Kingdom Chess</a> by Qinghe Ban, MIT.</li>
+            <li>LXGW WenKai, SIL Open Font License 1.1.</li>
+            <li>three.js and Vite, MIT.</li>
+          </ul>
+          <div class="cta"><a class="btn primary" href="../index.html">Play it</a><a class="btn" href="https://github.com/saitec/ai-rollup-simulation">GitHub</a><a class="btn ghost" href="https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG">Play on Claude</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
