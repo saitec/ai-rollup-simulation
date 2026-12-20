@@ -4,7 +4,7 @@
 
 A three-minute game that explains the ShopOS roll-up. You play the Chief Janitor of a floating island with five creative studios. You make eight calls: what to own, who to buy, how to structure the deal, how to fund it, the first 90 days, how to price, where value sits, and how to grow. Two years later the island is priced like software, or it isn't.
 
-**Play it:** https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
+**Play it:** https://saitec.github.io/chief-janitor/ · or on Claude: https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
 
 It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban (MIT). That game supplies the hand-painted characters, their rigs and animations, the toon outline shader, the floating island, the effects, the music and the storybook UI. The board, the chess rules and the computer opponent are gone. In their place are a strategy simulation, eight scripted scenes and a light 2D version for screens that can't draw 3D.
 
@@ -100,7 +100,7 @@ uv run -q --with playwright --with pillow python -I tools/bake2d.py pw tree    #
 
 ### Hosting
 
-The page is a static site with relative paths. Everything it loads is in this repository, with no CDN. Models are stored as `.json` + `.webp`, not `.glb`, because Claude's public share review refuses `.glb` and `.wasm`. The original `.glb` sources are kept in `models-src/`, and `tools/glb-to-gltf.py` converts them.
+The page is a static site with relative paths. `.github/workflows/pages.yml` runs the balance check, builds, and deploys to GitHub Pages on every push to `main`. Everything it loads is in this repository, with no CDN. Models are stored as `.json` + `.webp`, not `.glb`, because Claude's public share review refuses `.glb` and `.wasm`. The original `.glb` sources are kept in `models-src/`, and `tools/glb-to-gltf.py` converts them.
 
 ## Running it
 
