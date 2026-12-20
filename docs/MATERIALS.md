@@ -1,6 +1,6 @@
 # Materials
 
-Everything that makes Chief Janitor look and feel the way it does, in one place. Most of it comes from Little Kingdom Chess. Keep to it when adding new pieces.
+Everything that makes AI Roll-up Simulation look and feel the way it does, in one place. Most of it comes from Little Kingdom Chess. Keep to it when adding new pieces.
 
 ## Look
 
@@ -21,7 +21,7 @@ paper    #fbfdf8   cards, buttons            ink      #23485a   text, outlines
 paper-2  #eaf4ee   ghost buttons, rows       ink-2    #5b7d88   secondary text
 line     #b9d6d0   borders, 3px drop edges   line-2   #8fb9b3
 accent   #3f9fb5   primary buttons, chips    accent-2 #2b7a8e   their edges, title strokes
-gold     #f0c64a   the janitor's ring, coins good     #3f9a6b   ✓, stat up
+gold     #f0c64a   the player's ring, coins good     #3f9a6b   ✓, stat up
 bad      #c0605a   ✗, stat down, warnings    pale     #cfe9f4   chips
 ```
 
@@ -35,7 +35,7 @@ LXGW WenKai (OFL) for everything, from `public/fonts/lxgw-wenkai.woff2`. Titles 
 
 | Key | Model | Plays |
 | --- | --- | --- |
-| `pw` | pale soldier | the Chief Janitor (gold ring), studio crews |
+| `pw` | pale soldier | the player (gold ring), studio crews |
 | `pb` | teal soldier | crews of studios you don't own yet |
 | `kw` / `kb` | king | founders of the louder studios (Loud Pixel, Reel Room) |
 | `qw` / `qb` | queen | founders of the others |
