@@ -104,7 +104,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
   // ---------- things on the island ----------
   let actors = [], props = [], parts = [], bubbles = [];
   const camps = {};
-  let tree, janitor, scout, lender, labTent;
+  let tree, player, scout, lender, labTent;
   let wizards = [], brands = [], mushrooms = [];
   let treeLevel = 0;
   let time = 0;
@@ -242,7 +242,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
     }
     labTent = prop('tent', polar(LAB, R + 2.0), { team: 'w', tone: '#6f8cff', lab: true });
     for (const s of [-1, 1]) wizards.push(actor('wizard', 'w', polar(LAB + s * 0.17, R + 1.15)));
-    janitor = actor('janitor', 'w', { x: 0, z: 1.35 });
+    player = actor('player', 'w', { x: 0, z: 1.35 });
     scout = actor('scout', 'w', { x: -1.2, z: 1.9 });
   }
 
@@ -257,8 +257,8 @@ export function createStage2D({ audio, onFrame, art = null }) {
     await grow(tree, 1 + level * 0.32, 0.7);
   }
 
-  async function join(id, { founderLeaves = false, quick = false, by: who = 'janitor' } = {}) {
-    const by = who === 'scout' ? scout : janitor;
+  async function join(id, { founderLeaves = false, quick = false, by: who = 'player' } = {}) {
+    const by = who === 'scout' ? scout : player;
     const c = camps[id];
     if (c.joined) return;
     c.joined = true;
@@ -397,7 +397,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
       release();
     } else {
       for (const c of Object.values(camps)) if (c.joined) sparkles(at3(c.tentAt, 0.9), 16, '#ffd34d', 0.4);
-      exclaim(at3(janitor, 1.2));
+      exclaim(at3(player, 1.2));
       audio.play('draw');
       await guard(wait(1.0));
     }
@@ -421,23 +421,23 @@ export function createStage2D({ audio, onFrame, art = null }) {
   async function lenderArrives() {
     lender = actor('lender', 'b', polar(0.5, 7.0));
     await travel(lender, { x: 1.2, z: 2.0 });
-    face(lender, janitor);
+    face(lender, player);
     react(lender, 'cheer');
     audio.play('castle');
   }
 
   async function covenantTrips() {
     if (!lender) return;
-    focusOn(lerp(lender, janitor, 0.5));
+    focusOn(lerp(lender, player, 0.5));
     lender.lean = -0.18;
     audio.play('charge');
     await guard(wait(0.4));
     lender.lean = 0.25;
     audio.play('thud');
-    shockwave(janitor, '#ffd0c4');
+    shockwave(player, '#ffd0c4');
     view.shake = 0.6;
-    react(janitor, 'hit', { speed: 1.2 });
-    exclaim(at3(janitor, 1.2));
+    react(player, 'hit', { speed: 1.2 });
+    exclaim(at3(player, 1.2));
     await guard(wait(0.9));
     lender.lean = 0;
     release();
@@ -445,14 +445,14 @@ export function createStage2D({ audio, onFrame, art = null }) {
 
   async function mistake() {
     audio.play('lose');
-    exclaim(at3(janitor, 1.2));
-    react(janitor, 'hit', { speed: 1.2 });
+    exclaim(at3(player, 1.2));
+    react(player, 'hit', { speed: 1.2 });
     await guard(wait(0.8));
   }
   async function cheer() {
     audio.play('promote');
-    react(janitor, 'cheer');
-    sparkles(at3(janitor, 1.0), 18, '#fff3c0', 0.4);
+    react(player, 'cheer');
+    sparkles(at3(player, 1.0), 18, '#fff3c0', 0.4);
     await guard(wait(0.8));
   }
 
@@ -462,7 +462,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
     actors.forEach((a, i) => {
       if (a.team !== 'w') return;
       if (good) wait(0.06 * i).then(() => react(a, a.kind === 'king' || a.kind === 'queen' ? 'dance' : 'cheer'));
-      else if (a === janitor) wait(0.4).then(() => react(a, 'kneel', { hold: true }));
+      else if (a === player) wait(0.4).then(() => react(a, 'kneel', { hold: true }));
     });
     if (good) confetti({ x: 0, z: 0, y: 2 }, 170);
   }
@@ -529,7 +529,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
   }
   // the nearest of the 8 baked headings for a direction on the ground
   const heading = (h) => (((Math.round(Math.atan2(h.x, h.z) / (Math.PI / 4)) % 8) + 8) % 8);
-  const SHEET = { janitor: () => 'pw', pawn: (t) => `p${t}`, king: (t) => `k${t}`, queen: (t) => `q${t}`, wizard: () => 'bw', scout: () => 'nw', brand: () => 'rw', lender: () => 'rb' };
+  const SHEET = { player: () => 'pw', pawn: (t) => `p${t}`, king: (t) => `k${t}`, queen: (t) => `q${t}`, wizard: () => 'bw', scout: () => 'nw', brand: () => 'rw', lender: () => 'rb' };
   const FOOT = { scout: 0.42, brand: 0.42, lender: 0.42, king: 0.3, queen: 0.3 };
 
   function drawActorSprite(a) {
@@ -560,8 +560,8 @@ export function createStage2D({ audio, onFrame, art = null }) {
     const row = Math.max(0, sp.frames.indexOf(fr));
     const w = (FOOT[a.kind] ?? 0.26) * S * a.scale;
     ellipse(p.x, p.y, w * (1 - lift * 0.8), w * TILT * (1 - lift * 0.8), 'rgba(28,58,40,0.26)');
-    // the player's janitor stands in a soft golden ring
-    if (a.kind === 'janitor') {
+    // the player stands in a soft golden ring
+    if (a.kind === 'player') {
       const k = 0.5 + Math.sin(time * 3) * 0.5;
       ellipse(p.x, p.y, S * (0.36 + k * 0.05), S * (0.36 + k * 0.05) * TILT, null, `rgba(255,214,90,${0.55 + k * 0.35})`, 2.2);
     }
@@ -1072,8 +1072,8 @@ export function createStage2D({ audio, onFrame, art = null }) {
       ellipse(w0 * 1.15, -h * 1.08, h * 0.08 * (1 + glow * 0.4), h * 0.08 * (1 + glow * 0.4), `rgba(143,240,255,${0.5 * glow})`);
       ellipse(w0 * 1.15, -h * 1.08, h * 0.05, h * 0.05, '#8ff0ff', INK, 1.2);
     }
-    if (a.kind === 'janitor') {
-      // the Chief Janitor's cap and broom
+    if (a.kind === 'player') {
+      // the player's cap and broom
       ctx.beginPath();
       ctx.ellipse(0, top + r * 0.35, r * 0.95, r * 0.7, 0, Math.PI, 0);
       ctx.closePath();
@@ -1370,7 +1370,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
     }
     if (state.debt) {
       lender = actor('lender', 'b', { x: 1.2, z: 2.0 });
-      face(lender, janitor);
+      face(lender, player);
     }
     if (step >= 5 && state.studios[0]) {
       const c = camps[state.studios[0].id];
