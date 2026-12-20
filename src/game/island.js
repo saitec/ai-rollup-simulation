@@ -3,7 +3,7 @@ import { Piece } from '../piece.js';
 import { fit } from '../assets.js';
 import { STUDIOS } from './sim.js';
 
-// The pitch run's island: five studio camps around the Memory tree, the Lab at the front, and the Chief Janitor.
+// The pitch run's island: five studio camps around the Memory tree, the Lab at the front, and you, the player.
 // Movement and timing reuse the chess game's tween clock: a reset bumps the generation, so a scene still
 // playing out stops at its next await instead of touching the new game.
 
@@ -125,7 +125,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
 
   // ---------- the cast ----------
   const camps = {};
-  let janitor, scout, lender, tree, treeLevel = 0, labTent;
+  let player, scout, lender, tree, treeLevel = 0, labTent;
   const wizards = [];
   const brands = [];
   const mushrooms = [];
@@ -165,8 +165,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     const labAt = polar(LAB, R + 2.0);
     labTent = model('tent_light', 1.0, labAt, angleTo(labAt, V(0, 0)));
     for (const s of [-1, 1]) wizards.push(spawn('b', 'w', polar(LAB + s * 0.17, R + 1.15)));
-    janitor = spawn('p', 'w', V(0, 1.35));
-    janitor.isJanitor = true;
+    player = spawn('p', 'w', V(0, 1.35));
+    player.isPlayer = true;
     scout = spawn('n', 'w', V(-1.2, 1.9));
   }
 
@@ -182,8 +182,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
   }
 
   // a studio joins: light from above, the crew takes our colours, the founder keeps the crown (or leaves)
-  async function join(id, { founderLeaves = false, quick = false, by: who = 'janitor' } = {}) {
-    const by = who === 'scout' ? scout : janitor;
+  async function join(id, { founderLeaves = false, quick = false, by: who = 'player' } = {}) {
+    const by = who === 'scout' ? scout : player;
     const c = camps[id];
     if (c.joined) return;
     c.joined = true;
@@ -332,7 +332,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       director.release();
     } else {
       for (const c of Object.values(camps)) if (c.joined) fx.sparkles(c.tentAt.clone().setY(0.9), 16, '#ffd34d', 0.4);
-      fx.exclaim(janitor.root.position.clone().setY(1.2));
+      fx.exclaim(player.root.position.clone().setY(1.2));
       audio.play('draw');
       await wait(1.0);
     }
@@ -358,38 +358,38 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     const start = polar(0.5, 7.0);
     lender = spawn('r', 'b', start);
     await travel(lender, V(1.2, 2.0));
-    await face(lender, angleTo(lender.root.position, janitor.root.position));
+    await face(lender, angleTo(lender.root.position, player.root.position));
     lender.hop = 1;
     audio.play('castle');
   }
 
   async function covenantTrips() {
     if (!lender) return;
-    director.focus(lender.root.position.clone().lerp(janitor.root.position, 0.5), V(1, 0));
+    director.focus(lender.root.position.clone().lerp(player.root.position, 0.5), V(1, 0));
     lender.lean = -0.18;
     audio.play('charge');
     await wait(0.4);
     lender.lean = 0.2;
     audio.play('thud');
-    fx.shockwave(janitor.root.position, '#ffd0c4', 1.6);
+    fx.shockwave(player.root.position, '#ffd0c4', 1.6);
     fx.shake = 0.5;
-    janitor.react('hit', { speed: 1.2 });
-    fx.exclaim(janitor.root.position.clone().setY(1.2));
+    player.react('hit', { speed: 1.2 });
+    fx.exclaim(player.root.position.clone().setY(1.2));
     await wait(0.9);
     lender.lean = 0;
     director.release();
   }
 
-  async function mistake(at = janitor.root.position) {
+  async function mistake(at = player.root.position) {
     audio.play('lose');
     fx.exclaim(at.clone().setY(1.2));
-    janitor.react('hit', { speed: 1.2 });
+    player.react('hit', { speed: 1.2 });
     await wait(0.8);
   }
   async function cheer() {
     audio.play('promote');
-    janitor.react('cheer');
-    fx.sparkles(janitor.root.position.clone().setY(1.0), 16, '#fff3c0', 0.4);
+    player.react('cheer');
+    fx.sparkles(player.root.position.clone().setY(1.0), 16, '#fff3c0', 0.4);
     await wait(0.8);
   }
 
@@ -402,7 +402,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       const d = 0.06 * i++;
       if (p.color !== 'w') continue;
       if (good) wait(d).then(() => p.react(p.type === 'k' || p.type === 'q' ? 'dance' : 'cheer'));
-      else if (p === janitor) wait(0.4).then(() => p.react('kneel', { hold: true }));
+      else if (p === player) wait(0.4).then(() => p.react('kneel', { hold: true }));
     }
     if (good) fx.confetti(V(0, 0).setY(2), 160);
   }
