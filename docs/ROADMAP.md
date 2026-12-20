@@ -19,4 +19,4 @@ What's next, roughly in order. Each item is small enough to do in one sitting.
 
 ## Tooling
 
-10. **A CI check.** Run `npm run balance` and a headless play-through of the light version on every push.
+10. **A play-through in CI.** The Pages workflow already runs `pnpm run balance` on every push. Add a headless play-through of the light version.
