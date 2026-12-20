@@ -1,12 +1,23 @@
-# Chief Janitor · ShopOS
+# AI Roll-up Simulation · ShopOS
 
-![Chief Janitor in 3D](docs/screens/3d-play.webp)
+![AI Roll-up Simulation: the deal scene, played in 3D](docs/media/loop-deal.webp)
 
-A three-minute game that explains the ShopOS roll-up. You play the Chief Janitor of a floating island with five creative studios. You make eight calls: what to own, who to buy, how to structure the deal, how to fund it, the first 90 days, how to price, where value sits, and how to grow. Two years later the island is priced like software, or it isn't.
+A three-minute game that explains the ShopOS roll-up. You run the roll-up on a floating island with five creative studios. You make eight calls: what to own, who to buy, how to structure the deal, how to fund it, the first 90 days, how to price, where value sits, and how to grow. Two years later the island is priced like software, or it isn't.
 
-**Play it:** https://saitec.github.io/chief-janitor/ · or on Claude: https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
+**Play it:** https://saitec.github.io/ai-rollup-simulation/ · **How it works:** https://saitec.github.io/ai-rollup-simulation/explainer/ · **On Claude:** https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
+
+## Watch
+
+Three full runs, recorded straight from the game with no edits. They also play inline on the [explainer page](https://saitec.github.io/ai-rollup-simulation/explainer/#watch).
+
+| [![Real 3D, right calls](public/media/poster-desktop-3d.jpg)](public/media/desktop-3d.mp4) | [![Light version, wrong calls](public/media/poster-desktop-light.jpg)](public/media/desktop-light.mp4) | [![On a phone](public/media/poster-phone-3d.jpg)](public/media/phone-3d.mp4) |
+| --- | --- | --- |
+| [Real 3D, right calls](public/media/desktop-3d.mp4): every call goes the roll-up's way, The Collective at 17x. | [Light version, wrong calls](public/media/desktop-light.mp4): all cash, debt, a day-one mandate. The tents empty. | [On a phone](public/media/phone-3d.mp4): real 3D in portrait. |
 
 It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban (MIT). That game supplies the hand-painted characters, their rigs and animations, the toon outline shader, the floating island, the effects, the music and the storybook UI. The board, the chess rules and the computer opponent are gone. In their place are a strategy simulation, eight scripted scenes and a light 2D version for screens that can't draw 3D.
+
+
+## Screens
 
 | 3D (WebGPU, WebGL2 fallback) | Light version (Canvas 2D, baked from the same models) | Phone |
 | --- | --- | --- |
@@ -24,7 +35,7 @@ It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdo
                    /    the round path  \
    The Lab        |      ( Memory )      |         
    wizards · ⛺   |        tree 🌳       |
-                   \   🧹 janitor  🐴    /
+                   \   ⚔️ you      🐴    /
         Tidy Frame   '-~~~~~~~~~~~~~-'     North Copy
         queen · tent                       queen · tent
 
@@ -34,7 +45,7 @@ It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdo
 - **Studios** (camps): Tidy Frame, North Copy, Loud Pixel, Reel Room, Shelf Light. Each has a founder (king or queen), a crew (soldiers) and a tent. The names are made up.
 - **The Lab**: wizards (workflow engineers) who move into studios you buy.
 - **Memory**: the tree in the centre. It grows a glowing fruit for each brand memory you build, five in all.
-- **The janitor**: you, the soldier with the gold ring.
+- **You**: the soldier with the gold ring, running the roll-up.
 - **The rival**: a pony rider who scouts the same studios. It is a nod to Long Lake, not a portrait of it.
 
 ## The eight calls
@@ -80,6 +91,8 @@ src/main.js ── boot: try 3D, fall back to 2D, hand over mid-game if the GPU 
    ├── src/stage2d.js        Canvas 2D stage with the same API as the 3D one
    │     └── src/game/flat.js  loads the baked backdrop and sprite sheets
    └── src/audio.js          synthesized music and effects (from the source)
+
+explainer/ ── index.html · explainer.css · main.js   the how-it-works page (reuses sim.js + content.js)
 ```
 
 ### The light version
@@ -114,6 +127,13 @@ npm run balance   # strategy simulation check
 ```
 
 In dev, `window.start()`, `choose(i, good)`, `finish()` and `switchTo2D()` let you drive a game from the console. Adding `#flat` to the URL forces the light version.
+
+## The explainer page
+
+| [![The explainer page](docs/screens/explainer-hero.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/) | [![Every possible game, charted](docs/screens/explainer-games.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/#games) | [![The eight calls](docs/screens/explainer-calls.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/#calls) |
+| --- | --- | --- |
+
+`explainer/` is a second page in the same build, served at `/explainer/`. It imports the game's own `content.js` and `sim.js`, so its eight call cards and its charts (all 256 possible games, and the seven strategies) always match what the game says and does. The gameplay videos and posters live in `public/media/`.
 
 ## Keep improving it
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <title>Chief Janitor · ShopOS</title>
+  <title>AI Roll-up Simulation · ShopOS</title>
   <meta name="claude:search" content="A three-minute strategy game, in 3D with a light 2D version baked from the same models, on a storybook floating island that explains an AI roll-up of creative studios. The player makes eight calls (which studio to buy, deal terms, funding, the first 90 days, pricing, contracts, growth) and watches studios join, engineers plug in and a Memory tree grow. It ends by pricing the company and showing the same revenue valued as a family of businesses versus a roll-up. A board-game style business simulation and explainer." />
   <link rel="icon" href="shopos-mark.svg" />
   <style>@font-face { font-family: "LXGW WenKai"; src: url("fonts/lxgw-wenkai.woff2") format("woff2"); font-display: swap; }</style>
@@ -15,7 +15,7 @@
     <div class="parade" aria-hidden="true">
       <img src="icons/pw.webp" style="--i:0" alt="" /><img src="icons/bw.webp" style="--i:1" alt="" /><img src="icons/qb.webp" style="--i:2" alt="" /><img src="icons/kb.webp" style="--i:3" alt="" /><img src="icons/nw.webp" style="--i:4" alt="" /><img src="icons/rw.webp" style="--i:5" alt="" />
     </div>
-    <h1 class="logo">Chief Janitor</h1>
+    <h1 class="logo">AI <span class="nw">Roll-up</span> Simulation</h1>
     <div class="load-track"><i id="load-bar"></i></div>
     <small id="load-text">Getting the island ready…</small>
     <p id="load-tip"></p>
@@ -62,9 +62,9 @@
   <div id="intro" class="overlay">
     <div class="panel">
       <img class="wordmark" src="shopos-wordmark.svg" alt="ShopOS" />
-      <h1 class="logo">Chief Janitor</h1>
+      <h1 class="logo">AI <span class="nw">Roll-up</span> Simulation</h1>
       <p class="sub">ShopOS is an AI lab that buys creative studios. We buy studios brands already trust, run them on one OS, and sell outcomes, not hours.</p>
-      <p class="sub">You're the Chief Janitor. Eight calls, three minutes. Make the moves, see what they're worth.</p>
+      <p class="sub">You run the roll-up. Eight calls, three minutes. Make the moves, see what they're worth.</p>
       <p class="keys">Tip: press <kbd>1</kbd> or <kbd>2</kbd> to choose, <kbd>Enter</kbd> to carry on.</p>
       <div class="verbs"><span><img src="icons/kb.webp" alt="" />Buy</span><i>→</i><span><img src="icons/bw.webp" alt="" />Boost</span><i>→</i><span><img src="icons/rw.webp" alt="" />Bundle</span></div>
       <div class="actions">
@@ -84,6 +84,7 @@
       <div id="notes"></div>
       <p class="fine">Game numbers, not a forecast. Ranges from our decks: studios bought at 1.1 to 1.35x revenue, services margins of 10 to 20%, AI roll-ups priced at 15 to 21x. Long Lake was the inspiration.</p>
       <div class="actions">
+        <a class="more" href="explainer/index.html" target="_blank" rel="noopener">How it's built, every possible game →</a>
         <button class="ghost" data-open="numbers">How the numbers work</button>
         <button id="btn-again" class="primary">Play again</button>
       </div>
