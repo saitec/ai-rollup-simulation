@@ -8,7 +8,7 @@ A three-minute game that explains the ShopOS roll-up. You run the roll-up on a f
 
 ## Watch
 
-Three full runs, recorded straight from the game with no edits. They also play inline on the [explainer page](https://saitec.github.io/ai-rollup-simulation/explainer/#watch).
+Three full runs, recorded straight from the game and played through in one take. They also play inline on the [explainer page](https://saitec.github.io/ai-rollup-simulation/explainer/#watch).
 
 | [![Real 3D, right calls](public/media/poster-desktop-3d.jpg)](public/media/desktop-3d.mp4) | [![Light version, wrong calls](public/media/poster-desktop-light.jpg)](public/media/desktop-light.mp4) | [![On a phone](public/media/poster-phone-3d.jpg)](public/media/phone-3d.mp4) |
 | --- | --- | --- |
