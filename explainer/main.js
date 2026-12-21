@@ -11,8 +11,25 @@ const SURFACE = '#fbfdf8';
 // ---------- font, grain and media (paths stay relative, so the page works under any sub-path) ----------
 new FontFace('LXGW WenKai', 'url(../fonts/lxgw-wenkai.woff2)').load().then((f) => document.fonts.add(f)).catch(() => {});
 document.body.style.setProperty('--grain', 'url(../grain.webp)');
+// Where a video file isn't shipped (the Claude artifact leaves them out), show its poster linked to the hosted copy.
+const HOSTED = 'https://saitec.github.io/ai-rollup-simulation/';
 for (const el of document.querySelectorAll('[data-src]')) {
   if (el.dataset.poster) el.poster = el.dataset.poster;
+  if (el.tagName === 'VIDEO') {
+    const fallback = () => {
+      if (!el.isConnected) return;
+      const a = document.createElement('a');
+      a.href = HOSTED + el.dataset.src.replace('../', '');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'poster-link';
+      a.innerHTML = `<img class="frame" src="${el.dataset.poster}" alt="" /><span>▶ Watch the run</span>`;
+      el.replaceWith(a);
+    };
+    el.addEventListener('error', fallback, { once: true });
+    // a quick check up front, since videos that don't preload only report a missing file when played
+    fetch(el.dataset.src, { method: 'HEAD' }).then((r) => { if (!r.ok) fallback(); }, fallback);
+  }
   el.src = el.dataset.src;
   if (el.autoplay) el.play?.().catch(() => {});
 }

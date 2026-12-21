@@ -216,3 +216,6 @@ figcaption { color: var(--ink-2); font-size: 15px; margin-top: 14px; text-align:
 }
 
 .nw { white-space: nowrap; }
+.poster-link { position: relative; display: block; }
+.poster-link span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: linear-gradient(#5bb8cc, var(--accent)); color: #fff; border: 2px solid var(--accent-2); box-shadow: 0 4px 0 var(--accent-2); border-radius: 14px; padding: 10px 18px; font-size: 18px; text-decoration: none; white-space: nowrap; }
+.poster-link:hover span { transform: translate(-50%, calc(-50% - 2px)); }
