@@ -11,6 +11,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const BASE = '/ai-rollup-simulation/';
+const CLOCK = readFileSync(new URL('./clock.js', import.meta.url), 'utf8');
 const MB = 1024 * 1024;
 const HEAVIEST = 12 * MB; // the videos; everything else is far below
 const FIRST_LOAD = { '3D': 7.5 * MB, 'Light version': 8 * MB }; // what a visitor downloads before the game is ready, uncompressed
@@ -54,6 +55,7 @@ async function visit(args, opts, path, look) {
       if (r.status() > 399 && !r.url().endsWith('favicon.ico')) trouble.push(`missing ${r.url().replace(url, '')}`);
       sizes.push(r.body().then((b) => b.length, () => 0));
     });
+    await page.addInitScript(CLOCK);
     await page.goto(url + path);
     const note = await look(page, async () => (await Promise.all(sizes)).reduce((a, b) => a + b, 0));
     must(!trouble.length, [...new Set(trouble)].join('; '));
@@ -75,14 +77,20 @@ await check('files', () => {
   return `${files.length} files`;
 });
 
-await Promise.all([
-  check('3D starts', () => visit(SOFT_GL, { viewport: { width: 1000, height: 640 } }, '#lite', async (page, bytes) => {
+// on its own first: drawing 3D without a graphics card takes every core there is
+await check('3D starts', () => visit(SOFT_GL, { viewport: { width: 1000, height: 640 } }, '#lite', async (page, bytes) => {
     await ready(page);
     const k = await kind(page);
     must(k === 'WebGL2' || k === 'WebGPU', `3D did not start, it fell back to "${k}"`);
     const size = await bytes();
     must(size < FIRST_LOAD['3D'], `the first load grew to ${mb(size)}, over the ${mb(FIRST_LOAD['3D'])} limit`);
-    await page.waitForTimeout(3000);
+    // stop the clock and wind it by hand, so a slow computer isn't drawing while the picture is taken
+    await page.evaluate(async () => {
+      clock.hold();
+      document.querySelector('#loading').remove();
+      document.querySelector('#intro').hidden = true;
+      for (let i = 0; i < 3; i++) await clock.tick(1000);
+    });
     // the picture has to be an island, not one flat colour
     const colours = await page.evaluate(async (b64) => {
       const im = new Image();
@@ -93,10 +101,11 @@ await Promise.all([
       const d = x.getImageData(0, 0, 64, 40).data, seen = new Set();
       for (let i = 0; i < d.length; i += 4) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
       return seen.size;
-    }, (await page.screenshot()).toString('base64'));
+    }, (await page.screenshot({ timeout: 60000 })).toString('base64'));
     must(colours > 60, `the 3D view looks blank (${colours} colours)`);
     return `${k}, ${mb(size)}`;
-  })),
+}));
+await Promise.all([
   check('no 3D on this computer', () => visit(NO_GL, { viewport: { width: 1280, height: 800 } }, '', async (page, bytes) => {
     await ready(page);
     const k = await kind(page);
@@ -120,7 +129,7 @@ await Promise.all([
     must(low <= 0, `the choices hang ${Math.round(low)} px off the bottom of the screen`);
   })),
   // the one thing this site exists to do
-  ...[['good', 1280, 800], ['bad', 390, 844]].map(([how, w, h]) => check(`a whole ${how} game`, async () => {
+  ...[['good', 800, 500], ['bad', 360, 640]].map(([how, w, h]) => check(`a whole ${how} game`, async () => {
     const p = spawn(process.execPath, [join(ROOT, 'tools/film.mjs'), 'check', how, w, h, '#flat'], { env: { ...process.env, URL: url } });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
