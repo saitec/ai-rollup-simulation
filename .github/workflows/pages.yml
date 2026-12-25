@@ -1,29 +1,29 @@
-# Builds the game and publishes dist/ to GitHub Pages on every push to main.
+# Checks every push and pull request. A push to main that passes is published to GitHub Pages.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -31,17 +31,32 @@ jobs:
       - name: Balance check (every strategy lands on its ending)
         run: pnpm run balance
       - run: pnpm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Open the built site like a visitor and play two whole games
+        run: pnpm run check
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+      - name: The live page answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsSL "${{ steps.deployment.outputs.page_url }}" | grep -q "AI Roll-up Simulation" && echo "live" && exit 0
+            sleep 10
+          done
+          echo "The page did not answer" && exit 1

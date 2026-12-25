@@ -6,6 +6,20 @@ A three-minute game that explains the ShopOS roll-up. You run the roll-up on a f
 
 **Play it:** https://saitec.github.io/ai-rollup-simulation/ · **How it works:** https://saitec.github.io/ai-rollup-simulation/explainer/ · **On Claude:** https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
 
+## Start here
+
+You need Node 20.19 or newer and pnpm.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+Open the address it prints. That's the whole game, updating as you edit.
+
 ## Watch
 
 Three full runs, recorded straight from the game and played through in one take. They also play inline on the [explainer page](https://saitec.github.io/ai-rollup-simulation/explainer/#watch).
@@ -14,10 +28,12 @@ Three full runs, recorded straight from the game and played through in one take.
 | --- | --- | --- |
 | [Real 3D, right calls](public/media/desktop-3d.mp4): every call goes the roll-up's way, The Collective at 17x. | [Light version, wrong calls](public/media/desktop-light.mp4): all cash, debt, a day-one mandate. The tents empty. | [On a phone](public/media/phone-3d.mp4): real 3D in portrait. |
 
-It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban (MIT). That game supplies the hand-painted characters, their rigs and animations, the toon outline shader, the floating island, the effects, the music and the storybook UI. The board, the chess rules and the computer opponent are gone. In their place are a strategy simulation, eight scripted scenes and a light 2D version for screens that can't draw 3D.
+It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban (MIT). That game supplies the hand-painted characters, their rigs and animations, the toon outline shader, the floating island, the effects, the music and the storybook UI. The board, the chess rules and the computer opponent are gone. In their place are a strategy simulation, eight scripted scenes, an island that changes with the time of day and a light 2D version for screens that can't draw 3D.
 
 
 ## Screens
+
+More in the [picture tour](docs/tour.md).
 
 | 3D (WebGPU, WebGL2 fallback) | Light version (Canvas 2D, baked from the same models) | Phone |
 | --- | --- | --- |
@@ -39,13 +55,14 @@ It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdo
         Tidy Frame   '-~~~~~~~~~~~~~-'     North Copy
         queen · tent                       queen · tent
 
-     trees · rocks · mushrooms on the rim, clouds below
+     trees · rocks · mushrooms on the rim, a pond that spills off the edge, small islands and clouds below
 ```
 
 - **Studios** (camps): Tidy Frame, North Copy, Loud Pixel, Reel Room, Shelf Light. Each has a founder (king or queen), a crew (soldiers) and a tent. The names are made up.
 - **The Lab**: wizards (workflow engineers) who move into studios you buy.
 - **Memory**: the tree in the centre. It grows a glowing fruit for each brand memory you build, five in all.
 - **You**: the soldier with the gold ring, running the roll-up.
+- **The day**: morning in the prologue, gold by the last quarter. The evening depends on how you played.
 - **The rival**: a pony rider who scouts the same studios. It is a nod to Long Lake, not a portrait of it.
 
 ## The eight calls
@@ -63,7 +80,7 @@ It is built on [Little Kingdom Chess](https://github.com/banqinghe/little-kingdo
 
 There are four endings: **The Collective** (priced like software), **A family of businesses** (priced like services), **Covenant** (the lender owns the downside) and **Empty tents** (the founders walked). The numbers are game numbers, not a forecast. They use only public ranges: studios bought at 1.1 to 1.35x revenue, services margins of 10 to 20%, AI roll-ups priced at 15 to 21x.
 
-`npm run balance` plays seven fixed strategies through the simulation and checks that each lands on the ending it should:
+`pnpm balance` plays seven fixed strategies through the simulation and checks that each lands on the ending it should:
 
 ```
 ok   good operator          collective ARR $4.5M · margin 35% · 17.0x · $76M
@@ -78,71 +95,126 @@ ok   every mistake          empty      ARR $4.5M · margin 9% · 1.4x · $6M
 ## How it fits together
 
 ```
-index.html ── style.css (storybook UI: LXGW WenKai, paper/ink/teal tokens, grain + vignette)
+index.html ── style.css        storybook UI: LXGW WenKai, paper, ink and teal
    │
-src/main.js ── boot: try 3D, fall back to 2D, hand over mid-game if the GPU is lost
-   │            UI: chapter pill, stats with floating deltas, founder tray, deal log,
-   │                banners, decision card, ending, "how the numbers work"
-   ├── src/game/sim.js       the model: cash, revenue, margin, memory, multiple; 4 endings
-   ├── src/game/content.js   every word on screen
-   ├── src/game/island.js    3D director: spawns characters, walks, acts out each call
-   ├── src/stage3d.js        WebGPURenderer (WebGL2 fallback), camera, toon outline pass
-   │     └── world.js · scenery.js · piece.js · fx.js · assets.js   (from the source)
-   ├── src/stage2d.js        Canvas 2D stage with the same API as the 3D one
-   │     └── src/game/flat.js  loads the baked backdrop and sprite sheets
-   └── src/audio.js          synthesized music and effects (from the source)
+src/main.js                    boot, UI, and the hand-over between the three ways to draw
+   ├── src/game/sim.js         the model: cash, revenue, margin, memory, multiple, 4 endings
+   ├── src/game/content.js     every word on screen
+   ├── src/game/layout.js      where everything stands on the island
+   ├── src/game/island.js      3D director: walks the characters, acts out each call
+   ├── src/stage3d.js          the renderer, the camera, the frame loop
+   │     ├── mood.js           light and sky for each chapter and ending
+   │     ├── world.js          ground, cliff, grass, pond, waterfall, clouds
+   │     ├── scenery.js        trees, flowers, camps, lanterns, paved trails
+   │     ├── kit.js            the studio props, all built in code
+   │     ├── life.js           butterflies, birds, fireflies, the balloon
+   │     ├── grade.js          ink outline, glow, soft focus, colour
+   │     └── piece.js · fx.js · assets.js    characters, effects, models
+   ├── src/stage2d.js          the light version, same API as the 3D one
+   └── src/audio.js            music and effects, made in code
 
-explainer/ ── index.html · explainer.css · main.js   the how-it-works page (reuses sim.js + content.js)
+explainer/                     the how-it-works page, reuses sim.js and content.js
+sim/balance.mjs                plays seven strategies and all 256 games
+tools/                         checks, pictures, films and baking (below)
 ```
 
-### The light version
+The game tries to draw itself three ways, in this order: **WebGPU**, then **WebGL2** with the same island, then the **light version**. If the graphics card gives up halfway through a game, the light version takes over and the game carries on.
 
-Claude's own surfaces (the artifact preview, the in-app browser) often can't draw WebGL. Rather than a lesser look, the light version shows the same art: `tools/bake2d.*` renders the real 3D scene through the game's own orthographic camera in headless Chrome and saves the results.
+Phones get less grass, smaller shadows and no soft focus. Add `#lite` or `#high` to the address to pick a side, or `#flat` for the light version.
 
-- `public/flat/backdrop.webp`: the island with trees, rocks and mushrooms, lit and outlined like the 3D view.
-- One sprite sheet per character: 8 headings × 8 frames (idle, two walk frames, act, cheer, bow, hit, kneel).
-- Tents, trees, rocks and mushrooms as separate sprites, so characters can walk behind them.
+## I want to change...
 
-Each image is rendered twice, on black and on white, to recover clean alpha with the outline intact. To re-bake after changing a model or the camera:
+| This | Go here |
+| --- | --- |
+| Any words in the game | `src/game/content.js` |
+| The numbers | `src/game/sim.js`, then `pnpm balance` |
+| The light, the sky, the endings' colours | `src/mood.js` |
+| Where a camp, the pond or a trail sits | `src/game/layout.js`, then bake the light version |
+| A studio's props | `src/kit.js` |
+| What happens on the island during a call | `src/game/island.js` |
+| How close the camera gets | `src/stage3d.js`, `director.focus` |
+| Outline, glow, blur, colour | `src/grade.js` |
+| Buttons, cards, colours of the UI | `style.css` |
+| The explainer page | `explainer/` |
+
+Step by step versions of the common ones are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How it goes live
+
+Push to `main`. That's it. `.github/workflows/pages.yml` runs the balance check, builds the site, opens it in a real browser, plays two whole games, and only then publishes to GitHub Pages. It takes a few minutes. Pull requests get the same checks, without the publishing.
+
+**To undo a change:** open the pull request on GitHub, press **Revert**, merge the new one. The old site is back a few minutes later.
+
+**If you fork this:** in the new repository go to Settings, Pages, and set Source to **GitHub Actions**. The published site is public, even if the repository isn't.
+
+Everything the page loads is in this repository, with relative paths and no CDN. Models are stored as `.json` and `.webp`, not `.glb`, because Claude's public share refuses `.glb` and `.wasm`. The `.glb` originals are in `models-src/`, and `tools/glb-to-gltf.py` converts them.
+
+## What the checks protect
 
 ```bash
-# needs Playwright's Chromium (or set CHROME=/path/to/chrome)
-uv run -q --with playwright --with pillow python -I tools/bake2d.py            # everything
-uv run -q --with playwright --with pillow python -I tools/bake2d.py pw tree    # just some keys
+pnpm build && pnpm check
 ```
 
-### Hosting
+It opens the built site like a visitor would, under the same sub-path GitHub uses, and fails with one plain sentence if:
 
-The page is a static site with relative paths. `.github/workflows/pages.yml` runs the balance check, builds, and deploys to GitHub Pages on every push to `main`. Everything it loads is in this repository, with no CDN. Models are stored as `.json` + `.webp`, not `.glb`, because Claude's public share review refuses `.glb` and `.wasm`. The original `.glb` sources are kept in `models-src/`, and `tools/glb-to-gltf.py` converts them.
+- 3D doesn't start, or draws a blank picture
+- a computer with no 3D doesn't get the light version
+- a file is missing, too heavy, or comes from another site
+- a page scrolls sideways on a small phone, or the choices fall off the screen
+- the good game doesn't end as The Collective, or the bad one as Empty tents, to the exact dollar
 
-## Running it
+## Pictures, films and baking
 
-Node 20.19+ or 22.12+.
+These work without a graphics card, just slowly. Run `pnpm dev --port 5193` in another window first.
 
 ```bash
-pnpm install      # or npm install
-npm run dev       # dev server
-npm run build     # static build in dist/
-npm run balance   # strategy simulation check
+node tools/look.mjs shots deal,q4,collective
 ```
 
-In dev, `window.start()`, `choose(i, good)`, `finish()` and `switchTo2D()` let you drive a game from the console. Adding `#flat` to the URL forces the light version.
+```bash
+node tools/film.mjs game.mp4 good 1280 800 '#high'
+```
+
+`look` takes pictures of any moment (`all` for every scene). `film` plays a whole game by pressing its real buttons and records it at a steady 25 frames a second.
+
+**The light version is a photograph of the 3D one.** `tools/bake2d.py` renders the real island and every character through the game's own camera into `public/flat/`. So after you change a model, the ground, the props or the layout, bake it again:
+
+```bash
+uv run -q --with playwright --with pillow python tools/bake2d.py
+```
+
+Add names at the end to do just some of them, like `backdrop` or `qw`.
+
+## How agents read it
+
+Agents start at [AGENTS.md](AGENTS.md): the commands, where things are, what never to do, and the 3D traps that already cost someone an afternoon. `CLAUDE.md` points to the same file. If you use an agent here, tell it what you want to see, not which file to edit. Ask it for pictures from `tools/look.mjs` before you merge anything visual.
+
+## How people treat it
+
+- Small changes, one idea each, through a pull request.
+- Anything visual comes with a before and an after picture.
+- Words are short and plain. The game explains one idea per call, never two.
+- The game stays honest. If a wrong call starts paying off, fix the numbers, not the story.
+
+## Keep in mind
+
+- It has only been drawn by software renderers in testing. The frame rate on real phones and laptops still needs a person to look.
+- The characters come from someone else's game (MIT). Keep the credit. Our own cast is on the roadmap.
+- The numbers are made up from public ranges. Nobody should read them as a forecast.
+- The [copy on Claude](https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG) is published by hand. Pushing here doesn't change it.
+
+**Once a month:** open the live game on a phone and play it through. Look at the last run in the Actions tab. Update three.js only on its own, with pictures before and after, because it changes how light looks between versions.
 
 ## The explainer page
 
 | [![The explainer page](docs/screens/explainer-hero.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/) | [![Every possible game, charted](docs/screens/explainer-games.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/#games) | [![The eight calls](docs/screens/explainer-calls.webp)](https://saitec.github.io/ai-rollup-simulation/explainer/#calls) |
 | --- | --- | --- |
 
-`explainer/` is a second page in the same build, served at `/explainer/`. It imports the game's own `content.js` and `sim.js`, so its eight call cards and its charts (all 256 possible games, and the seven strategies) always match what the game says and does. The gameplay videos and posters live in `public/media/`.
+A second page in the same build, at `/explainer/`. It imports the game's own words and simulation, so its cards and charts always match the game.
 
-## Keep improving it
+## More
 
-- [docs/MATERIALS.md](docs/MATERIALS.md): the palette, type, characters, UI pieces and motion rules.
+- [docs/tour.md](docs/tour.md): every screen, laptop and phone.
+- [docs/MATERIALS.md](docs/MATERIALS.md): palette, light, type, characters and motion rules.
 - [docs/ROADMAP.md](docs/ROADMAP.md): what to do next, in order.
-
-## Credits
-
-- Characters, rigs, animations, island, effects, music and UI language: [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban, MIT. See [LICENSE](LICENSE).
-- Font: [LXGW WenKai](https://github.com/lxgw/LxgwWenKai), SIL Open Font License 1.1 (notice inside the font file).
-- three.js (MIT), Vite (MIT).
-- ShopOS name and marks belong to ShopOS.
+- [THIRD-PARTY.md](THIRD-PARTY.md): whose work is in here. Most of all, [Little Kingdom Chess](https://github.com/banqinghe/little-kingdom-chess) by Qinghe Ban.

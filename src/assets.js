@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { ramp } from './world.js';
+import { mix, normalView, normalWorld, positionViewDirection, smoothstep, texture, uniform, vec3 } from 'three/tsl';
+import { toon } from './world.js';
 
 const TEAMS = ['light', 'dark'];
 const box = new THREE.Box3();
@@ -12,7 +13,31 @@ const FILES = [
   'tree', 'mushrooms', 'rock', 'tent_light', 'tent_dark',
 ];
 
-function toToon(root) {
+// the colour of the light that catches an edge; the mood keeps it in step with the sun
+export const rimLight = uniform(new THREE.Color('#fff1d6'));
+
+// Vertices split along texture seams carry different normals, and the ink line cracks open there. Give every
+// vertex that shares a position the same normal; `puff` also leans them away from the centre, for foliage.
+function weld(geo, puff = 0) {
+  const p = geo.attributes.position, n = geo.attributes.normal;
+  const sum = new Map(), key = (i) => `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;
+  for (let i = 0; i < p.count; i++) {
+    const k = key(i);
+    if (!sum.has(k)) sum.set(k, new THREE.Vector3());
+    sum.get(k).add(v.fromBufferAttribute(n, i));
+  }
+  geo.computeBoundingBox();
+  const c = geo.boundingBox.getCenter(new THREE.Vector3());
+  const out = new Float32Array(p.count * 3), dir = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.copy(sum.get(key(i))).normalize();
+    if (puff) v.lerp(dir.fromBufferAttribute(p, i).sub(c).normalize(), puff).normalize();
+    v.toArray(out, i * 3);
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
+
+function toToon(root, name) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const n = o.geometry.attributes.normal;
@@ -23,7 +48,17 @@ function toToon(root) {
         break;
       }
     }
-    o.material = new THREE.MeshToonNodeMaterial({ map: o.material.map, gradientMap: ramp });
+    if (name === 'tree') weld(o.geometry, 0.55);
+    const map = o.material.map;
+    map.anisotropy = 8;
+    const mat = toon({ map });
+    // a painted edge light from above, and a little lift for the teal side, whose navy cloth sinks into black
+    const facing = normalView.dot(positionViewDirection).clamp(0, 1).oneMinus();
+    const rim = smoothstep(0.5, 0.72, facing).mul(normalWorld.y.mul(0.6).add(0.5).clamp(0, 1));
+    const paint = texture(map).rgb;
+    const lift = /dark/.test(name) ? 0.3 : 0.04;
+    mat.emissiveNode = mix(paint.mul(lift), paint.mul(0.75).add(vec3(0.07)).mul(rimLight), rim.mul(name === 'tree' ? 0.35 : 0.8));
+    o.material = mat;
     o.castShadow = true;
     o.receiveShadow = true;
     o.frustumCulled = false;
@@ -87,7 +122,7 @@ export async function loadAssets(onProgress) {
     if (f === 'anims' || f === 'ride') {
       out[f] = { clips: Object.fromEntries(g.animations.map((c) => [c.name, c])), hips: g.scene.getObjectByName('Hips').position.clone() };
     } else {
-      out[f] = { scene: toToon(g.scene), clips: Object.fromEntries(g.animations.map((c) => [c.name, c])) };
+      out[f] = { scene: toToon(g.scene, f), clips: Object.fromEntries(g.animations.map((c) => [c.name, c])) };
     }
   });
   return out;
