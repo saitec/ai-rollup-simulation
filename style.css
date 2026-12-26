@@ -255,6 +255,8 @@ th { border-top: 1.5px dashed var(--line); }
   #options { grid-template-columns: 1fr; }
   #card { bottom: 8px; padding: 12px 14px 14px; }
   #card h2 { font-size: 21px; }
+  #result { grid-template-columns: 1fr; }
+  #btn-next { grid-column: 1; grid-row: auto; justify-self: end; padding: 9px 18px; }
   #piles { grid-template-columns: 1fr; }
   .tag { font-size: 13px; padding: 2px 7px 2px 6px; }
   .tag small { font-size: 11px; }

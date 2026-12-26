@@ -94,11 +94,13 @@ export async function createStage3D({ audio, onProgress, onPhase, onFrame, onLos
     function vantage(point, dir) {
       const side = Math.atan2(dir.x, dir.z) + Math.PI / 2;
       const tree = [0, 0, 0.3 + island.treeSize() * 0.3, island.treeSize()];
+      // a tall screen has no room side by side, so there one person stands a little behind the other
+      const across = portrait() ? 0.7 : 0;
       let best = 0, low = Infinity;
       for (let i = 0; i < 32; i++) {
         const a = (i / 32) * Math.PI * 2;
         const dx = Math.sin(a), dz = Math.cos(a);
-        let cost = Math.abs(wrap(a - cam.yaw)) * 0.55 + Math.abs(Math.sin(a - side)) * 0.8;
+        let cost = Math.abs(wrap(a - cam.yaw)) * 0.55 + Math.abs(Math.abs(Math.sin(a - side)) - across) * 0.8;
         for (const [x, z, r, h] of [...blockers, tree]) {
           const rx = x - point.x, rz = z - point.z;
           const along = rx * dx + rz * dz;
@@ -179,7 +181,7 @@ export async function createStage3D({ audio, onProgress, onPhase, onFrame, onLos
         // a slow push in and round, so a held shot never freezes
         const creep = calm.matches ? 0 : Math.min(focus.t, 9);
         const a = shot.yaw + focus.turn * creep * 0.022;
-        const d = (tall ? 9 : 5.5) * shot.near * (1.05 - creep * 0.014);
+        const d = (tall ? 11.5 : 5.5) * shot.near * (1.05 - creep * 0.014);
         cineLook.copy(shot.point).setY(0.45);
         cinePos.set(Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)).multiplyScalar(d).add(cineLook);
         // swing round the island rather than cutting through it
@@ -189,7 +191,7 @@ export async function createStage3D({ audio, onProgress, onPhase, onFrame, onLos
         const turned = ang + wrap(ang1 - ang) * k;
         if (r0 > 0) camPos.set(Math.sin(turned) * flat, THREE.MathUtils.lerp(y0, cinePos.y, k), Math.cos(turned) * flat);
         // look below the action so it sits above the card, which covers more of a tall screen
-        lookAt.lerp(below.copy(cineLook).add(DOWN.set(0, tall ? -1.45 : -0.3, 0)), k);
+        lookAt.lerp(below.copy(cineLook).add(DOWN.set(0, tall ? -1.85 : -0.3, 0)), k);
       }
       if (!calm.matches) {
         // the breath of a hand-held camera

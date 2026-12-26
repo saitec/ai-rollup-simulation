@@ -6,7 +6,8 @@
 //        node tools/film.mjs out.mp4 <good|bad|01011111> [width] [height] [hash]
 // A game is a couple of thousand frames, at about a second each without a GPU. FROM and TO (in seconds) film just a
 // slice: every run plays out the same, so slices made side by side join up with ffmpeg's concat.
-// The digits are the eight calls, 1 for the right one. SHOTS=dir saves a picture of every call and the ending.
+// The digits are the eight calls, 1 for the right one. SHOTS=dir saves a picture of every call and the ending
+// (SCALE=2 for sharper ones).
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -18,14 +19,14 @@ const [out = 'check', how = 'good', w = '1280', h = '800', hash = '#high'] = pro
 const calls = (how === 'good' ? '11111111' : how === 'bad' ? '00000000' : how).split('').map((c) => c === '1');
 const want = run(calls);
 const film = out !== 'check';
-const FPS = film ? 25 : 20;
+const FPS = film ? 25 : 12;
 const URL_ = process.env.URL ?? 'http://127.0.0.1:5193/';
 const shots = process.env.SHOTS;
 const FROM = Math.round((process.env.FROM ?? 0) * FPS), TO = Math.round((process.env.TO ?? 1e6) * FPS);
 if (shots) mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: +w, height: +h } });
+const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.SCALE ?? 1) });
 let errors = 0;
 page.on('console', (m) => {
   if (!['error', 'warning'].includes(m.type()) || /GL Driver|GPU stall|No available adapters|WebGPU is not available|AudioContext/.test(m.text())) return;
