@@ -17,15 +17,6 @@
     "kneel"
    ]
   },
-  "tent_light": {
-   "file": "tent_light.webp",
-   "cw": 300,
-   "ch": 293,
-   "ax": 150,
-   "ay": 202.5,
-   "yaws": 8,
-   "height": 1.15
-  },
   "pb": {
    "file": "pb.webp",
    "cw": 270,
@@ -165,6 +156,15 @@
     "idle"
    ]
   },
+  "tent_light": {
+   "file": "tent_light.webp",
+   "cw": 300,
+   "ch": 293,
+   "ax": 150,
+   "ay": 202.5,
+   "yaws": 8,
+   "height": 1.15
+  },
   "tent_dark": {
    "file": "tent_dark.webp",
    "cw": 300,
@@ -210,11 +210,11 @@
    -8.3,
    8.3,
    6.0,
-   8.2
+   5.7
   ],
   "size": [
    2739,
-   2343
+   1930
   ]
  }
 }

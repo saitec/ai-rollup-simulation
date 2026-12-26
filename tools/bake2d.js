@@ -7,6 +7,7 @@ import { loadAssets, fit } from '../src/assets.js';
 import { Piece } from '../src/piece.js';
 import { createWorld } from '../src/world.js';
 import { addScenery } from '../src/scenery.js';
+import { createMood } from '../src/mood.js';
 import { TILT } from '../src/game/flat.js';
 
 // a fixed seed, so every bake gives the same poses and the same scatter
@@ -22,20 +23,16 @@ const INK = new THREE.Color('#2b4552');
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 await renderer.init();
 
+// the first quarter's morning light, the same the 3D game uses. No fog: the camera stands far back here.
 function lights(scene) {
-  scene.add(new THREE.HemisphereLight('#fff6e0', '#8fb0c8', 1.35));
-  const sun = new THREE.DirectionalLight('#fff1d6', 2.5);
-  sun.position.set(-5, 11, 6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.02;
-  Object.assign(sun.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 30 });
-  scene.add(sun);
+  const mood = createMood(scene, { shadowMap: 4096 });
+  mood.set('q1', { instant: true });
+  scene.fog = null;
+  return mood;
 }
 
 // one orthographic shot: frame is [left, right, up, down] in world units around the anchor on the ground
@@ -92,16 +89,10 @@ const assets = await loadAssets(() => {});
 // ---------- the island itself, with its garden, minus sky and clouds (the 2D stage paints those) ----------
 window.bakeBackdrop = async (ppu, frame) => {
   const scene = new THREE.Scene();
-  lights(scene);
-  const before = scene.children.length;
-  createWorld(scene);
-  const added = scene.children.slice(before);
-  // createWorld adds sky, island, grass, then clouds
-  for (const o of added) if (o !== added[1] && o !== added[2]) scene.remove(o);
-  addScenery(scene, assets);
-  scene.traverse((o) => {
-    if (o.isMesh) o.receiveShadow = true;
-  });
+  const mood = lights(scene);
+  // sky: false leaves out the dome, the clouds and the far islands
+  const world = createWorld(scene, { renderer, mood, grass: 90000, sky: false, paint: 2048 });
+  world.setPushers(addScenery(scene, assets, { mood, world }).still.map(([x, z, r]) => [x, z, r, 0]));
   const [l, r, u, d] = frame;
   const c = await grab(scene, camera(frame), Math.round((r - l) * ppu), Math.round((u + d) * ppu), ppu);
   return c.toDataURL('image/png');

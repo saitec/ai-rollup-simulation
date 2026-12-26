@@ -30,6 +30,9 @@ const STRIKE = {
 const box = new THREE.Box3();
 const v = new THREE.Vector3();
 const w = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+const q1 = new THREE.Quaternion();
+const q2 = new THREE.Quaternion();
 
 // clips come from one rig; other rigs stand at other hip heights, so their hip track is shifted and scaled
 const retargeted = new Map();
@@ -272,11 +275,31 @@ export class Piece {
   update(dt, time) {
     for (const r of this.rigs) r.update(dt);
     if (this.type === 'r') this.updateTower(dt, time);
+    else this.updateLook(dt);
     // a little bounce for hops (reactions, landings)
     if (this.hop > 0) {
       this.hop = Math.max(0, this.hop - dt * 2.2);
       this.body.position.y = Math.sin((1 - this.hop) * Math.PI) * 0.12;
     }
+  }
+
+  // turns the head towards `lookAt` on top of whatever clip is playing, while standing about
+  updateLook(dt) {
+    const rig = this.rig ?? this.rider;
+    this.head ??= rig.model.getObjectByName('Head');
+    let want = 0;
+    if (this.lookAt && !this.moving && (rig.current === rig.base || !this.rig)) {
+      const p = this.root.position;
+      const a = Math.atan2(this.lookAt.x - p.x, this.lookAt.z - p.z) - this.root.rotation.y;
+      const turn = Math.atan2(Math.sin(a), Math.cos(a));
+      // no owls: past a point they give up and face front
+      want = Math.abs(turn) > 2 ? 0 : THREE.MathUtils.clamp(turn, -0.95, 0.95) * 0.85;
+    }
+    this.look = (this.look ?? 0) + (want - (this.look ?? 0)) * (1 - Math.exp(-dt * 5));
+    if (Math.abs(this.look) < 0.01 || !this.head) return;
+    this.head.parent.getWorldQuaternion(q1);
+    q2.setFromAxisAngle(UP, this.look).multiply(q1);
+    this.head.quaternion.premultiply(q1.invert().multiply(q2));
   }
 
   updateTower(dt, time) {

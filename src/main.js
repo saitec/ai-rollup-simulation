@@ -79,9 +79,16 @@ async function boot() {
   load.phase('Checking your browser…');
   if (!flat && (await can3D())) {
     const signal = { aborted: false };
+    const start = (webgl) =>
+      createStage3D({ audio, signal, webgl, onProgress: (f) => load.progress(f), onPhase: (t) => load.phase(t), onFrame: placeTags, onLost: () => switchTo2D() });
     try {
       stage = await Promise.race([
-        createStage3D({ audio, signal, onProgress: (f) => load.progress(f), onPhase: (t) => load.phase(t), onFrame: placeTags, onLost: () => switchTo2D() }),
+        // WebGPU first; if it starts and then gives up, WebGL2 draws the same island
+        start(false).catch((err) => {
+          if (err.backend !== 'WebGPU' || signal.aborted) throw err;
+          console.warn('WebGPU gave up, trying WebGL2', err);
+          return start(true);
+        }),
         lightAsked.then(() => {
           signal.aborted = true;
           return null;
@@ -156,8 +163,19 @@ function buildTags() {
   makeTag('lab', 'The Lab<small>workflow engineers</small>', 'plain');
   makeTag('tree', 'Memory<small id="tree-level">0 / 5</small>', 'plain');
 }
+// where the top bar's pieces are, so a tag can step aside instead of sliding under them
+let bar = [], barAge = 0;
+const underBar = (el, p) => {
+  const w = (el.w ||= el.offsetWidth), l = p.x - w / 2, r = p.x + w / 2;
+  return bar.some((b) => p.y > b.top && p.y - 28 < b.bottom && Math.min(r, b.right) - Math.max(l, b.left) > w * 0.25);
+};
 function placeTags() {
   if (!stage) return;
+  if (barAge-- <= 0) {
+    barAge = 30;
+    bar = ['chapter', 'tray', 'stats', 'log'].map((id) => $(id).getBoundingClientRect()).filter((b) => b.width);
+    for (const el of Object.values(tags)) el.w = 0;
+  }
   for (const [key, el] of Object.entries(tags)) {
     // the Memory tag rides above the tree as it grows
     const p = stage.screenPos(key, key === 'tree' ? 1.35 + 0.42 * game.state.memory : undefined);
@@ -165,6 +183,7 @@ function placeTags() {
     if (p) {
       el.style.left = `${p.x}px`;
       el.style.top = `${p.y}px`;
+      el.classList.toggle('aside', underBar(el, p));
     }
   }
 }
@@ -297,6 +316,7 @@ function setChapter(key, step) {
     el.classList.add('swap');
   }
   $('chapter-text').textContent = CHAPTERS[key];
+  if (key !== 'epilogue') stage.mood?.(key);
   $('step-text').textContent = step ? `${step} / ${DECISION_COPY.length}` : '';
 }
 
@@ -462,6 +482,8 @@ async function finish() {
   paintStats();
   if (s.memory !== before) await scene(island.setTree(s.memory));
   const end = ending(s);
+  // evening falls the way the run went
+  stage.mood?.(end, { pace: 1.1 });
   await scene(island.finale(end === 'collective'));
   await scene(island.wait(1.4));
   game.ended = true;

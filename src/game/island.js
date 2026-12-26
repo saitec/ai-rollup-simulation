@@ -1,7 +1,12 @@
 import * as THREE from 'three/webgpu';
 import { Piece } from '../piece.js';
 import { fit } from '../assets.js';
+import { toon } from '../world.js';
 import { STUDIOS } from './sim.js';
+import { CAMPS, CAMP_R, LAB } from './layout.js';
+import { abs, float, fract, atan, mix, positionGeometry, sin, smoothstep, time as clock, uniform, uv, vec3 } from 'three/tsl';
+import { bunting } from '../kit.js';
+import { flagAt } from '../scenery.js';
 
 // The pitch run's island: five studio camps around the Memory tree, the Lab at the front, and you, the player.
 // Movement and timing reuse the chess game's tween clock: a reset bumps the generation, so a scene still
@@ -16,12 +21,11 @@ const shortest = (a, b) => a + ((((b - a) % (Math.PI * 2)) + Math.PI * 3) % (Mat
 const V = (x, z) => new THREE.Vector3(x, 0, z);
 const polar = (a, r) => V(Math.sin(a) * r, Math.cos(a) * r);
 
-import { CAMPS } from './layout.js';
 export { CAMPS };
-const LAB = -1.65;
-const R = 3.7;
+const R = CAMP_R;
+const SCOUT = V(1.5, -1.25); // the rival's spot, off everyone else's routes
 
-export function createIsland({ scene, assets, fx, audio, director }) {
+export function createIsland({ scene, assets, fx, audio, director, stones = {}, glow = float(0.3) }) {
   const tasks = [];
   const all = new Set();
   const props = new THREE.Group();
@@ -72,30 +76,58 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     audio.play(kind === 'gallop' ? 'hoof' : kind === 'roll' ? 'rumble' : 'step');
     if (kind !== 'walk' || Math.random() < 0.4) fx.dust(p.root.position, kind === 'walk' ? 1 : 2);
   }
+  // the way from a to b: straight, or bowed around the Memory tree if that stands in between
+  function route(from, to) {
+    const d = to.clone().sub(from);
+    const t = THREE.MathUtils.clamp(-from.dot(d) / d.lengthSq(), 0, 1);
+    const near = from.clone().addScaledVector(d, t);
+    const room = 0.95;
+    if (near.length() >= room || t < 0.08 || t > 0.92) return new THREE.LineCurve3(from, to);
+    const out = near.lengthSq() > 1e-4 ? near.clone().normalize() : V(-d.z, d.x).normalize();
+    const mid = out.multiplyScalar(room * 1.15);
+    return new THREE.QuadraticBezierCurve3(from, mid.multiplyScalar(2).sub(from.clone().add(to).multiplyScalar(0.5)), to);
+  }
+  // resolves true on arrival, or false if the character was sent somewhere else on the way
   async function travel(p, to, { kind, speed } = {}) {
+    const trip = (p.trip = (p.trip ?? 0) + 1);
     const from = p.root.position.clone();
-    const dist = from.distanceTo(to);
-    if (dist < 0.02) return;
+    if (from.distanceTo(to) < 0.02) return true;
+    const path = route(from, to);
+    const dist = path.getLength();
     const tower = p.type === 'r';
     kind ??= tower ? 'roll' : p.type === 'n' ? 'gallop' : dist > 2.4 ? 'run' : 'walk';
     speed ??= kind === 'roll' ? ROLL : kind === 'walk' ? WALK : RUN;
-    await face(p, angleTo(from, to));
+    const heading = path.getTangentAt(0);
+    await face(p, Math.atan2(heading.x, heading.z), 0.2);
+    if (p.trip !== trip) return false;
     p.setMoving(true, kind);
     if (tower) p.lean = 0.12;
     let prev = 0;
-    await tween(dist / speed, (k, dt) => {
-      p.root.position.lerpVectors(from, to, k);
+    // eases off the mark and into the stop, steady in between
+    const ramp = Math.min(0.3, 0.35 / dist);
+    const steady = (t) => {
+      const v = 1 / (1 - ramp);
+      return t < ramp ? (v * t * t) / (2 * ramp) : t > 1 - ramp ? 1 - (v * (1 - t) ** 2) / (2 * ramp) : v * (t - ramp / 2);
+    };
+    await tween(dist / speed / (1 - ramp), (k, dt) => {
+      if (p.trip !== trip) return;
+      path.getPointAt(k, p.root.position);
+      path.getTangentAt(k, heading);
+      p.root.rotation.y = shortest(p.root.rotation.y, p.root.rotation.y + (shortest(p.root.rotation.y, Math.atan2(heading.x, heading.z)) - p.root.rotation.y) * Math.min(1, dt * 12));
       p.roll((k - prev) * dist);
       prev = k;
       stepFx(p, kind, dt);
-    }, tower ? ease : (t) => t);
+    }, tower ? ease : steady);
+    if (p.trip !== trip) return false;
     p.setMoving(false);
     if (tower) {
       p.lean = -0.08;
       wait(0.25).then(() => (p.lean = 0));
     }
+    return true;
   }
   async function leap(p, to) {
+    p.trip = (p.trip ?? 0) + 1;
     const from = p.root.position.clone();
     await face(p, angleTo(from, to), 0.22);
     audio.play('neigh');
@@ -112,6 +144,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     audio.play('land');
     fx.dust(to, 6);
   }
+  // back to your own spot without holding up the story
+  const goHome = (p, at) => travel(p, at).then((arrived) => arrived && home(p));
   const home = (p) => face(p, p.homeYaw, 0.3);
   async function grow(obj, s1, dur = 0.45) {
     const s0 = obj.scale.x;
@@ -130,6 +164,74 @@ export function createIsland({ scene, assets, fx, audio, director }) {
   const brands = [];
   const mushrooms = [];
 
+  // a flat gold ring under the player, with a light running round it, and a marker above
+  function crown(p) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.31, 48).rotateX(-Math.PI / 2), ringMat);
+    ring.position.y = 0.07;
+    ring.renderOrder = 2;
+    const gem = new THREE.Mesh(gemGeo, gemMat);
+    gem.position.y = 1.02;
+    p.root.add(ring, gem);
+    p.gem = gem;
+  }
+  const ringMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+  {
+    const a = atan(positionGeometry.z, positionGeometry.x).div(Math.PI * 2);
+    ringMat.colorNode = mix(vec3(0.95, 0.66, 0.16), vec3(2.1, 1.6, 0.7), smoothstep(0.6, 1, fract(a.sub(clock.mul(0.35)))));
+    ringMat.opacityNode = smoothstep(0.235, 0.25, positionGeometry.length()).mul(smoothstep(0.315, 0.3, positionGeometry.length())).mul(0.95);
+  }
+  const gemGeo = new THREE.OctahedronGeometry(0.062).scale(1, 1.35, 1);
+  const gemMat = toon({ color: '#f0c64a', emissive: new THREE.Color('#f0a820'), emissiveIntensity: 0.45 });
+
+  // Memory's fruit: one for every brand memory, set into the crown where the camera can see them
+  const fruitMat = new THREE.MeshBasicNodeMaterial();
+  fruitMat.colorNode = mix(vec3(0.95, 0.42, 0.06), vec3(1.5, 0.98, 0.3), smoothstep(-0.6, 0.9, positionGeometry.y.mul(18))).mul(sin(clock.mul(1.8)).mul(0.1).add(1)).mul(glow.mul(0.45).add(0.8));
+  const fruitGeo = new THREE.SphereGeometry(0.05, 18, 14);
+  const FRUIT = [[-0.5, 0.05], [0.45, 0.3], [-0.05, 0.75], [1.0, -0.12], [-1.15, 0.38]];
+  let fruits = [];
+  function hangFruit() {
+    tree.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster();
+    const heart = new THREE.Vector3(0, 0.66, 0);
+    fruits = FRUIT.map(([a, up]) => {
+      const d = new THREE.Vector3(Math.sin(a) * Math.cos(up), Math.sin(up), Math.cos(a) * Math.cos(up));
+      ray.set(heart.clone().addScaledVector(d, 2), d.clone().negate());
+      const hit = ray.intersectObject(tree, true)[0];
+      const f = new THREE.Mesh(fruitGeo, fruitMat);
+      f.position.copy(hit ? hit.point : heart.clone().addScaledVector(d, 0.36)).addScaledVector(d, 0.008);
+      f.visible = false;
+      return f;
+    });
+    tree.add(...fruits);
+  }
+
+  // the OS, drawn on the ground around a studio: rings and ticks of light that open out and stay
+  function osRing(at) {
+    const open = uniform(0);
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const q = uv().sub(0.5).mul(2);
+    const d = q.length(), a = atan(q.y, q.x).div(Math.PI * 2);
+    const line = (r, w) => smoothstep(w, w * 0.4, abs(d.sub(r)));
+    const ticks = smoothstep(0.32, 0.4, abs(fract(a.mul(24).add(clock.mul(0.25))).sub(0.5))).mul(line(0.86, 0.05));
+    const dots = smoothstep(0.4, 0.45, abs(fract(a.mul(6).sub(clock.mul(0.12))).sub(0.5))).mul(line(0.7, 0.028));
+    m.colorNode = vec3(0.5, 1.55, 1.8);
+    m.opacityNode = line(0.95, 0.018).add(line(0.77, 0.012)).add(ticks).add(dots).clamp(0, 1).mul(smoothstep(open, open.sub(0.15), d)).mul(open.min(1).mul(0.75));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), m);
+    mesh.position.copy(at).setY(0.1);
+    mesh.renderOrder = 2;
+    props.add(mesh);
+    return tween(1.1, (k) => (open.value = k * 1.2));
+  }
+
+  // the trail paves itself, and pennants go up between the tent and its flagpole
+  function dress(c, quick) {
+    if (stones[c.id]) tween(quick ? 0.8 : 1.4, (k) => (stones[c.id].laid = k));
+    const [fx1, fz1] = flagAt(c.id);
+    const b = bunting(new THREE.Vector3(fx1, 0.86, fz1), c.tentAt.clone().setY(1.02), 0.16);
+    props.add(b);
+    tween(0.7, (k) => (b.userData.open.value = k));
+  }
+
   function build() {
     generation++;
     director.release();
@@ -141,6 +243,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
 
     tree = model('tree', 1.0, V(0, 0));
     treeLevel = 0;
+    hangFruit();
+    for (const s of Object.values(stones)) s.laid = s.flow = 0;
     for (const [id, a] of Object.entries(CAMPS)) {
       const at = polar(a, R);
       const tentAt = polar(a, R + 1.2);
@@ -158,7 +262,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       };
       if (id === 'tidy') {
         // messy data: fine, it clears once we watch a month
-        camp.rocks = [0.9, -0.9].map((o) => model('rock', 0.28, tentAt.clone().add(side.clone().multiplyScalar(o)).add(polar(a, -0.1)), o));
+        camp.rocks = [0.62, -0.74].map((o) => model('rock', 0.28, tentAt.clone().add(side.clone().multiplyScalar(o)).add(polar(a, -0.42)), o));
       }
       camps[id] = camp;
     }
@@ -167,7 +271,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     for (const s of [-1, 1]) wizards.push(spawn('b', 'w', polar(LAB + s * 0.17, R + 1.15)));
     player = spawn('p', 'w', V(0, 1.35));
     player.isPlayer = true;
-    scout = spawn('n', 'w', V(-1.2, 1.9));
+    crown(player);
+    scout = spawn('n', 'w', SCOUT);
   }
 
   async function setTree(level) {
@@ -176,9 +281,25 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     treeLevel = level;
     if (up) {
       audio.play('magic');
-      fx.sparkles(V(0, 0).setY(1.1), 20, '#fff3c0', 0.8);
+      fx.swirl(V(0, 0).setY(0.1), 0.9 + level * 0.3, 0.7 + level * 0.1, '#ffe7a8', 44);
     }
     await grow(tree, 1 + level * 0.32, 0.7);
+    // the new fruit ripens with a glint; a lost memory drops off
+    for (let i = 0; i < fruits.length; i++) {
+      const f = fruits[i], ripe = i < level;
+      if (ripe === f.visible) continue;
+      const at = f.getWorldPosition(new THREE.Vector3());
+      if (ripe) {
+        f.visible = true;
+        f.scale.setScalar(0.01);
+        grow(f, 1, 0.5);
+        fx.sparkles(at, 10, '#ffe08a', 0.12);
+        await wait(0.12);
+      } else {
+        f.visible = false;
+        fx.petals(at.setY(at.y - 0.2), 0.2);
+      }
+    }
   }
 
   // a studio joins: light from above, the crew takes our colours, the founder keeps the crown (or leaves)
@@ -194,8 +315,9 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     await face(by, angleTo(by.root.position, c.at));
     if (by.rig) by.react('bow');
     c.founder.react('bow');
-    await wait(quick ? 0.25 : 0.6);
+    await wait(quick ? 0.2 : 0.55);
     audio.play('promote');
+    dress(c, quick);
     fx.pillar(c.tentAt);
     fx.sparkles(c.tentAt.clone().setY(0.9), 24, '#fff3c0', 0.6);
     await wait(0.35);
@@ -206,6 +328,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     c.tent = model('tent_light', 1.15, c.tentAt, angleTo(c.tentAt, V(0, 0)));
     c.tent.scale.setScalar(0.01);
     grow(c.tent, 1);
+    if (!founderLeaves) fx.coins(c.at.clone().setY(0.9), quick ? 8 : 18);
     // the crew swap one by one
     for (let i = 0; i < c.crew.length; i++) {
       const p = c.crew[i];
@@ -239,12 +362,10 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     }
     audio.play('win');
     fx.confetti(c.tentAt.clone().setY(1.2), quick ? 50 : 110);
-    await wait(quick ? 0.4 : 1.0);
+    await wait(quick ? 0.4 : 0.9);
     director.release();
-    if (by !== scout) {
-      await travel(by, V(0, 1.35));
-      await home(by);
-    } else await leap(scout, V(-1.2, 1.9)).then(() => home(scout));
+    if (by !== scout) goHome(by, V(0, 1.35));
+    else await leap(scout, SCOUT).then(() => home(scout));
   }
 
   // a workflow engineer walks from the Lab, casts the OS over the studio, busywork flies off as sparkles
@@ -265,6 +386,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     audio.play('zap');
     fx.sparkles(c.tentAt.clone().setY(0.7), 26, '#d8fbff', 0.7);
     if (proof) {
+      osRing(c.tentAt);
+      fx.swirl(c.tentAt.clone().setY(0.05), 1.5, 0.75, '#a8f2ff', 46);
       for (const p of c.crew) p?.react('cheer');
       // skills sprout where the crew asked for them
       for (const o of [-0.55, 0.55]) {
@@ -283,6 +406,8 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       for (const p of c.crew) p?.react('hit', { speed: 1.3 });
       fx.exclaim(c.founder?.root.position.clone().setY(1.35) ?? c.at.clone().setY(1.3));
       audio.play('lose');
+      director.dip?.();
+      fx.shake = 0.25;
     }
     await wait(0.9);
     director.release();
@@ -303,12 +428,13 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       // margin rolls out of the tent and into the brand's pocket
       audio.play('charge');
       for (let i = 0; i < 3; i++) {
-        fx.orb(c.tentAt.clone().setY(0.7), b.root.position.clone().setY(0.7), '#ffd34d', 0.45);
+        fx.orb(c.tentAt.clone().setY(0.7), b.root.position.clone().setY(0.7), '#ffd34d', 0.45, fx.TEX.coin);
         await wait(0.18);
       }
       audio.play('lose');
     } else {
       fx.hearts(b.root.position.clone().setY(1.0), 10);
+      fx.coins(b.root.position.clone().setY(0.9), 14);
       audio.play('promote');
     }
     await wait(0.8);
@@ -324,6 +450,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       if (b) await travel(b, V(0.95, 0.4));
       for (const c of Object.values(camps)) {
         if (!c.joined) continue;
+        if (stones[c.id]) tween(0.8, (k) => (stones[c.id].flow = k));
         fx.orb(c.tentAt.clone().setY(0.8), V(0, 1.2), '#ffe7a8', 0.7, undefined);
         await wait(0.15);
       }
@@ -373,6 +500,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     audio.play('thud');
     fx.shockwave(player.root.position, '#ffd0c4', 1.6);
     fx.shake = 0.5;
+    director.dip?.();
     player.react('hit', { speed: 1.2 });
     fx.exclaim(player.root.position.clone().setY(1.2));
     await wait(0.9);
@@ -382,6 +510,7 @@ export function createIsland({ scene, assets, fx, audio, director }) {
 
   async function mistake(at = player.root.position) {
     audio.play('lose');
+    director.dip?.();
     fx.exclaim(at.clone().setY(1.2));
     player.react('hit', { speed: 1.2 });
     await wait(0.8);
@@ -404,7 +533,27 @@ export function createIsland({ scene, assets, fx, audio, director }) {
       if (good) wait(d).then(() => p.react(p.type === 'k' || p.type === 'q' ? 'dance' : 'cheer'));
       else if (p === player) wait(0.4).then(() => p.react('kneel', { hold: true }));
     }
-    if (good) fx.confetti(V(0, 0).setY(2), 160);
+    if (!good) return;
+    for (const c of Object.values(camps)) if (c.joined && stones[c.id]) tween(1.2, (k) => (stones[c.id].flow = k));
+    fx.swirl(V(0, 0).setY(0.1), 2.8, 1.5, '#ffe7a8', 90);
+    fx.confetti(V(0, 0).setY(2), 170, 6);
+    for (const d of [1.2, 2.4]) wait(d).then(() => fx.confetti(V(0, 0).setY(2), 110, 6));
+  }
+
+  // people watch whoever comes by
+  function glances() {
+    const guests = [player, scout, lender, ...wizards, ...brands].filter(Boolean);
+    for (const c of Object.values(camps)) {
+      let who = null, close = 2.6;
+      for (const g of guests) {
+        const d = g.root.position.distanceTo(c.at);
+        if (d < close) (close = d), (who = g);
+      }
+      for (const p of [c.founder, ...c.crew]) if (p) p.lookAt = who?.root.position ?? null;
+    }
+    // you watch whoever is on the move
+    const mover = guests.find((g) => g !== player && g.moving);
+    if (player) player.lookAt = mover?.root.position ?? null;
   }
 
   // where each camp's floating label sits, for the HUD
@@ -428,8 +577,14 @@ export function createIsland({ scene, assets, fx, audio, director }) {
     labPoint: () => polar(LAB, R + 2.0).setY(1.35),
     wait,
     pieces: () => all,
+    treeSize: () => tree?.scale.x ?? 1,
     update(dt) {
       time += dt;
+      glances();
+      if (player?.gem) {
+        player.gem.position.y = 1.0 + Math.sin(time * 2.4) * 0.035;
+        player.gem.rotation.y = time * 1.4;
+      }
       for (let i = tasks.length - 1; i >= 0; i--) {
         const t = tasks[i];
         if (t.gen !== generation) {

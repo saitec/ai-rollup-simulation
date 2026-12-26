@@ -10,10 +10,11 @@ from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public' / 'flat'
 URL = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith('http') else 'http://localhost:5193').rstrip('/')
+JOBS = int(os.environ.get('JOBS', 3))  # browser pages baking at once
 ONLY = [a for a in sys.argv[1:] if not a.startswith('http')]
 PPU = 150          # sprite px per world unit
 BACK_PPU = 165     # backdrop px per world unit
-BACKDROP = [-8.3, 8.3, 6.0, 8.2]
+BACKDROP = [-8.3, 8.3, 6.0, 5.7]
 PIECES = ['pw', 'pb', 'bw', 'kw', 'kb', 'qw', 'qb', 'nw', 'rw', 'rb']
 # name, height, cell [left, right, up, down], headings
 PROPS = [
@@ -39,35 +40,38 @@ async def main():
     man['ppu'] = PPU
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        pg = await b.new_page(viewport={'width': 800, 'height': 600})
-        pg.on('console', lambda m: m.type in ('error', 'warning') and 'GL_INVALID' not in m.text and print('  page:', m.text[:200]))
-        pg.set_default_timeout(0)
-        await pg.goto(f'{URL}/tools/bake2d.html')
-        await pg.wait_for_function('document.title === "ready"', timeout=300000)
         want = lambda k: not ONLY or k in ONLY
-        if want('backdrop'):
-            t = time.time()
-            url = await pg.evaluate('([p, f]) => bakeBackdrop(p, f)', [BACK_PPU, BACKDROP])
-            size = save(url, 'backdrop.webp', 86)
-            man['backdrop'] = {'file': 'backdrop.webp', 'ppu': BACK_PPU, 'frame': BACKDROP, 'size': size}
-            print(f'backdrop {size} {time.time() - t:.0f}s', flush=True)
-        for key in PIECES:
-            if not want(key):
-                continue
-            t = time.time()
-            r = await pg.evaluate('([t, c, p]) => bakePiece(t, c, p)', [key[0], key[1], PPU])
-            size = save(r.pop('png'), f'{key}.webp')
-            man['sprites'][key] = {'file': f'{key}.webp', **r}
-            print(f'{key} {size} {time.time() - t:.0f}s', flush=True)
-        for name, h, cell, yaws in PROPS:
-            if not want(name):
-                continue
-            t = time.time()
-            r = await pg.evaluate('([n, h, p, c, y]) => bakeProp(n, h, p, c, y)', [name, h, PPU, cell, yaws])
-            size = save(r.pop('png'), f'{name}.webp')
-            man['sprites'][name] = {'file': f'{name}.webp', **r}
-            print(f'{name} {size} {time.time() - t:.0f}s', flush=True)
+        # biggest jobs first, shared out between a few pages
+        todo = [k for k in ['backdrop', *PIECES, *[n for n, *_ in PROPS]] if want(k)]
+        props = {n: rest for n, *rest in PROPS}
+
+        async def worker():
+            pg = await b.new_page(viewport={'width': 800, 'height': 600})
+            pg.on('console', lambda m: m.type in ('error', 'warning') and 'GL_INVALID' not in m.text and 'GL Driver' not in m.text and print('  page:', m.text[:200]))
+            pg.set_default_timeout(0)
+            await pg.goto(f'{URL}/tools/bake2d.html')
+            await pg.wait_for_function('document.title === "ready"', timeout=300000)
+            while todo:
+                key = todo.pop(0)
+                t = time.time()
+                if key == 'backdrop':
+                    url = await pg.evaluate('([p, f]) => bakeBackdrop(p, f)', [BACK_PPU, BACKDROP])
+                    size = save(url, 'backdrop.webp', 86)
+                    man['backdrop'] = {'file': 'backdrop.webp', 'ppu': BACK_PPU, 'frame': BACKDROP, 'size': size}
+                else:
+                    if key in props:
+                        h, cell, yaws = props[key]
+                        r = await pg.evaluate('([n, h, p, c, y]) => bakeProp(n, h, p, c, y)', [key, h, PPU, cell, yaws])
+                    else:
+                        r = await pg.evaluate('([t, c, p]) => bakePiece(t, c, p)', [key[0], key[1], PPU])
+                    size = save(r.pop('png'), f'{key}.webp')
+                    man['sprites'][key] = {'file': f'{key}.webp', **r}
+                print(f'{key} {size} {time.time() - t:.0f}s', flush=True)
+
+        await asyncio.gather(*[worker() for _ in range(min(JOBS, len(todo)))])
         await b.close()
+    order = [*PIECES, *[n for n, *_ in PROPS]]
+    man['sprites'] = {k: man['sprites'][k] for k in order if k in man['sprites']}
     man_path.write_text(json.dumps(man, indent=1))
 
 

@@ -4,7 +4,7 @@
 export const TILT = 0.58;
 export const COS = Math.sqrt(1 - TILT * TILT);
 // the backdrop's frame around the island centre, in world units: left, right, up, down (on screen)
-export const BACKDROP = [-8.3, 8.3, 6.0, 8.2];
+export const BACKDROP = [-8.3, 8.3, 6.0, 5.7];
 
 // the island's rounded-square outline (same as world.js): radius at an angle
 const ISLAND = 7.4;

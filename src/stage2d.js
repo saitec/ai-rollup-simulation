@@ -630,71 +630,9 @@ export function createStage2D({ audio, onFrame, art = null }) {
     }
     return pts;
   }
-  function drawUnderside() {
-    // front half of the rim, from the right edge round the front to the left edge
-    const top = rim(-0.16, 0, Math.PI, 64, 1.0);
-    const tipY = proj({ x: 0, z: 7.2 }, -4.1).y;
-    const l = top[top.length - 1].x, r = top[0].x;
-    // the hanging rock: every front rim point drops by a depth that peaks in the middle, so the rock
-    // follows the island's rounded-square edge and tapers to a knuckled point
-    const under = top.map((q) => {
-      const t = (q.x - l) / (r - l);
-      const w = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 1.6);
-      const knuckle = 1 + Math.sin(t * 13.0) * 0.06 + Math.sin(t * 29 + 1) * 0.035;
-      return { x: cx + (q.x - cx) * (1 - 0.1 * w), y: q.y + S * COS * (0.45 + 3.7 * w * knuckle) };
-    }).reverse();
-    const shape = new Path2D();
-    shape.moveTo(top[0].x, top[0].y);
-    for (const q of top) shape.lineTo(q.x, q.y);
-    shape.lineTo(under[0].x, under[0].y);
-    for (let i = 1; i < under.length - 1; i++) {
-      const a = under[i], b = under[i + 1];
-      shape.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
-    }
-    shape.lineTo(under[under.length - 1].x, under[under.length - 1].y);
-    shape.closePath();
-    const g = ctx.createLinearGradient(0, cy, 0, tipY + S);
-    g.addColorStop(0, '#9c7350');
-    g.addColorStop(0.3, '#8a6446');
-    g.addColorStop(0.55, '#7d6a5c');
-    g.addColorStop(1, '#5d5149');
-    ctx.fillStyle = g;
-    ctx.fill(shape);
-    ctx.save();
-    ctx.clip(shape);
-    // strata and pebbles
-    ctx.strokeStyle = 'rgba(70,46,30,0.28)';
-    ctx.lineWidth = Math.max(1, S * 0.03);
-    for (let i = 1; i < 6; i++) {
-      ctx.beginPath();
-      const y0 = cy + S * TILT * 4.4 + i * S * 0.55;
-      ctx.moveTo(l, y0);
-      for (let x = l; x <= r; x += S * 0.5) ctx.lineTo(x, y0 + Math.sin(x * 0.03 + i) * S * 0.12);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(255,240,220,0.12)';
-    for (let i = 0; i < 26; i++) {
-      const x = l + ((i * 0.618) % 1) * (r - l), y = cy + S * TILT * 4.2 + ((i * 0.37) % 1) * S * 3.2;
-      ctx.beginPath();
-      ctx.ellipse(x, y, S * 0.16, S * 0.09, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-    ctx.strokeStyle = '#2b4552';
-    ctx.lineWidth = 1.6;
-    ctx.stroke(shape);
-    // roots dangling off the rim
-    ctx.strokeStyle = 'rgba(70,52,36,0.75)';
-    ctx.lineWidth = Math.max(1, S * 0.022);
-    for (let i = 3; i < top.length - 3; i += 5) {
-      const q = top[i], len = S * (0.35 + ((i * 7) % 5) * 0.12), sway = Math.sin(time * 0.8 + i) * S * 0.05;
-      ctx.beginPath();
-      ctx.moveTo(q.x, q.y + S * 0.15);
-      ctx.quadraticCurveTo(q.x + sway, q.y + len * 0.6, q.x + sway * 1.6, q.y + len);
-      ctx.stroke();
-    }
-    // two little rocks floating beneath
-    for (const [ox, oy, s] of [[-5.7, 8.0, 0.3], [5.3, 7.4, 0.22]]) {
+  // two little rocks floating beneath
+  function drawPebbles() {
+    for (const [ox, oy, s] of [[-5.7, 7.3, 0.3], [5.3, 6.9, 0.22]]) {
       const x = cx + ox * S, y = cy + oy * S * COS + Math.sin(time * 0.9 + ox) * S * 0.08, w = S * s;
       ctx.beginPath();
       ctx.moveTo(x - w, y);
@@ -702,7 +640,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
       ctx.lineTo(x + w * 0.3, y + w * 1.3);
       ctx.lineTo(x - w * 0.4, y + w * 0.9);
       ctx.closePath();
-      ctx.fillStyle = '#8a6446';
+      ctx.fillStyle = '#b98d66';
       ctx.fill();
       ctx.strokeStyle = '#2b4552';
       ctx.lineWidth = 1.4;
@@ -742,8 +680,7 @@ export function createStage2D({ audio, onFrame, art = null }) {
     }
     const [l, r, u, d] = BACKDROP;
     ctx.drawImage(art.img.backdrop, cx + l * S, cy - u * S, (r - l) * S, (u + d) * S);
-    // over the baked island's shaded side, starting at the grass lip
-    drawUnderside();
+    drawPebbles();
     drawCloudShadows();
   }
 

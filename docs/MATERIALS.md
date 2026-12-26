@@ -4,15 +4,35 @@ Everything that makes AI Roll-up Simulation look and feel the way it does, in on
 
 ## Look
 
-A storybook diorama: a grassy island floating in a pale sky, toon-lit characters with a thin dark-teal outline, soft shadows, and paper UI over the top.
+A storybook diorama: a grassy island floating in a pale sky, toon-lit characters with a thin dark-teal outline, soft shadows, and paper UI over the top. It should look like a model on a table that someone lit with care.
 
 | | 3D | Light version |
 | --- | --- | --- |
-| Lighting | Hemisphere `#fff6e0` / `#8fb0c8` at 1.35, sun `#fff1d6` at 2.5 from (-5, 11, 6), 4096 shadow map | Baked from the 3D lights |
-| Outline | `toonOutlinePass`, ink `#2b4552`, about 1 css px | Baked into every sprite |
-| Sky | Gradient sky dome plus toon clouds | `#79bde8` → `#cbe8f4` → `#e4f4f8`, puffy clouds with shaded undersides |
-| Camera | Perspective, orbit on drag | Orthographic, tilt sin 0.58, fixed yaw, drag pans and springs back |
-| Grade | CSS `#grade`: vignette plus `grain.webp` paper grain, multiply blend | Same overlay |
+| Lighting | One sun and one sky light, set per chapter in `src/mood.js`. 3072 shadow map, 1536 on phones | Baked from the 3D, in the first quarter's morning light |
+| Shading | Three soft steps (`ramp` in `world.js`), a thin rim light on characters | Baked |
+| Outline | `toonOutlinePass`, ink `#2b4552`, about 1 css px, same thickness on every screen shape | Baked into every sprite |
+| Sky | Three-colour dome, a sea of toon clouds below, five small islands | `#79bde8` → `#cbe8f4` → `#e4f4f8`, puffy clouds with shaded undersides |
+| Camera | Perspective. Drag to orbit, drops in close for each scene and finds an angle with nothing in the way | Orthographic, tilt sin 0.58, fixed yaw, drag pans and springs back |
+| Finish | `src/grade.js`: glow above 1.08, soft focus above and below the action in close-ups (not on phones), warm light, cool shade | None |
+| Over both | CSS `#grade`: vignette plus `grain.webp` paper grain, multiply blend | Same |
+
+### The day
+
+| Chapter | Light |
+| --- | --- |
+| Prologue | Early, low sun, pale peach horizon |
+| Q1 | Clear morning |
+| Q2 | High noon, the bluest sky |
+| Q3 | Afternoon, a little gold |
+| Q4 | Long shadows, lanterns coming on |
+| The Collective | Dusk. Lanterns, fruit and fireflies all lit |
+| A family of businesses | A fair, ordinary evening |
+| Covenant | Cold and blue-grey |
+| Empty tents | Flat and overcast, nothing lit |
+
+### What each studio keeps outside
+
+Tidy Frame has an easel, North Copy a quill and ink, Loud Pixel a megaphone, Reel Room a camera, Shelf Light a shelf of products. The Lab has crystals. Flags carry the studio's colour. A studio that joins gets bunting and a paved trail to the tree.
 
 ## Palette (CSS tokens in `style.css`)
 
