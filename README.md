@@ -4,7 +4,7 @@
 
 A three-minute game that explains the ShopOS roll-up. You run the roll-up on a floating island with five creative studios. You make eight calls: what to own, who to buy, how to structure the deal, how to fund it, the first 90 days, how to price, where value sits, and how to grow. Two years later the island is priced like software, or it isn't.
 
-**Play it:** https://saitec.github.io/ai-rollup-simulation/ · **How it works:** https://saitec.github.io/ai-rollup-simulation/explainer/ · **On Claude:** https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG
+**Hosted version:** https://saitec.github.io/ai-rollup-simulation/ · **Cloud artifact version:** https://claude.ai/artifact/9wtPCFJ5XEZNuX6NsgUkaG · **How it works:** https://saitec.github.io/ai-rollup-simulation/explainer/
 
 ## Start here
 
